@@ -1,7 +1,8 @@
 <nav class="navbar navbar-expand-md navbar-dark">
   <div class="container-fluid">
-    <a class="navbar-brand d-flex align-items-center" href="#">
-      Video Downloader
+    <a class="navbar-brand d-flex align-items-center dk-brand" href="#" aria-label="DKdownloader home">
+      <span class="dk-brand-mark">DK</span>
+      <span>DK<span class="dk-brand-light">downloader</span></span>
     </a>
     <div class="download-metrics">
       @if (activeDownloads > 0) {
@@ -82,7 +83,30 @@
   </div>
 </nav>
 
-<main role="main" class="container container-xl">
+<main role="main" class="container container-xl dk-shell">
+  <section class="dk-hero" aria-labelledby="dk-hero-title">
+    <div class="dk-hero-copy">
+      <div class="dk-eyebrow"><span class="dk-live-dot"></span> YOUR MEDIA, YOUR LIBRARY</div>
+      <h1 id="dk-hero-title">Keep what<br><span>moves you.</span></h1>
+      <p class="dk-hero-subtitle">A cleaner way to collect videos, audio and playlists.</p>
+      <div class="dk-type-line" aria-label="Paste. Choose. Download.">
+        <span class="dk-type-prefix">Your next download:</span>
+        <span class="dk-type-words"><span>Paste a link.</span><span>Pick your quality.</span><span>Save it your way.</span></span>
+      </div>
+    </div>
+    <div class="dk-hero-art" aria-hidden="true">
+      <div class="dk-orbit dk-orbit-one"></div>
+      <div class="dk-orbit dk-orbit-two"></div>
+      <div class="dk-glass-tile dk-tile-back"><span class="dk-tile-kicker">MEDIA / 02</span><span class="dk-tile-wave">♫</span><span class="dk-tile-caption">Audio collection</span></div>
+      <div class="dk-glass-tile dk-tile-front"><span class="dk-tile-kicker">READY TO SAVE</span><span class="dk-play-symbol">▶</span><span class="dk-tile-caption">Video · Playlist · More</span></div>
+      <div class="dk-float-chip"><span class="dk-live-dot"></span> All in one place</div>
+    </div>
+    <div class="dk-hero-index">01 <span>/</span> DOWNLOAD STUDIO</div>
+  </section>
+  <div class="dk-section-heading">
+    <div><span class="dk-section-kicker">THE DOWNLOAD STUDIO</span><h2>Start with a link<span>.</span></h2></div>
+    <span class="dk-section-note">Fast. Flexible. Yours.</span>
+  </div>
   <form #f="ngForm">
     <div class="container add-url-box">
       <!-- Main URL Input with Download Button -->
@@ -307,11 +331,11 @@
       <div class="row mb-3 g-3">
         <div class="col-12 text-start">
           <button type="button"
-            class="btn btn-link p-0 text-decoration-none"
+            class="btn btn-link p-0 text-decoration-none dk-advanced-trigger"
             (click)="toggleAdvanced()"
             [attr.aria-expanded]="isAdvancedOpen"
             aria-controls="advancedOptions">
-            Advanced Options
+            <span class="dk-advanced-label">More control, when you need it</span><span class="dk-advanced-title">Advanced settings</span>
             <fa-icon
               [icon]="isAdvancedOpen ? faChevronDown : faChevronRight"
               class="ms-1" />
@@ -616,7 +640,7 @@
   <app-subscriptions-section />
 </main><!-- /.container -->
 
-<footer class="footer navbar-dark bg-dark py-3 mt-5">
+<footer class="footer navbar-dark bg-dark py-3 mt-5 dk-footer">
   <div class="container text-center">
     @if (ytDlpVersion && metubeVersion) {
       <div class="footer-content">
