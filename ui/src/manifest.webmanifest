@@ -1,6 +1,6 @@
 {
-  "name": "MeTube",
-  "short_name": "MeTube",
+  "name": "Video Downloader",
+  "short_name": "Downloader",
   "theme_color": "#212529",
   "background_color": "#fafafa",
   "display": "standalone",
