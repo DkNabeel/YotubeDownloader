@@ -1,7 +1,7 @@
 {
-  "name": "Video Downloader",
-  "short_name": "Downloader",
-  "theme_color": "#212529",
+  "name": "DKdownloader",
+  "short_name": "DKdownloader",
+  "theme_color": "#17112f",
   "background_color": "#fafafa",
   "display": "standalone",
   "scope": "./",
