@@ -30,7 +30,6 @@ import { SpeedPipe } from './pipes';
 import {
   ToastContainerComponent,
   PlaylistBrowserComponent,
-  SubscriptionsSectionComponent,
   BatchImportComponent,
   DownloadingSectionComponent,
   CompletedSectionComponent,
@@ -47,7 +46,6 @@ import {
         NgSelectModule,
         SpeedPipe,
         ToastContainerComponent,
-        SubscriptionsSectionComponent,
         DownloadingSectionComponent,
         CompletedSectionComponent,
   ],
