@@ -1,8 +1,7 @@
 <nav class="navbar navbar-expand-md navbar-dark">
   <div class="container-fluid">
     <a class="navbar-brand d-flex align-items-center" href="#">
-      <img src="assets/icons/android-chrome-192x192.png" alt="MeTube Logo" height="32" class="me-2">
-      MeTube
+      Video Downloader
     </a>
     <div class="download-metrics">
       @if (activeDownloads > 0) {
@@ -626,7 +625,7 @@
           <span class="version-value">{{ytDlpVersion}}</span>
         </div>
         <div class="version-item">
-          <span class="version-label">MeTube</span>
+          <span class="version-label">App</span>
           <span class="version-value">{{metubeVersion}}</span>
         </div>
         @if (ytDlpOptionsUpdateTime) {
@@ -635,9 +634,8 @@
             <span class="version-value">{{ytDlpOptionsUpdateTime}}</span>
           </div>
         }
-        <a href="https://github.com/alexta69/metube" target="_blank" class="github-link">
-          <fa-icon [icon]="faGithub" />
-          <span>GitHub</span>
+        <a href="assets/LICENSE" target="_blank" rel="noopener noreferrer" class="github-link">
+          <span>AGPL-3.0 License</span>
         </a>
       </div>
     }
