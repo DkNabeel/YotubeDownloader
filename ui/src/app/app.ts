@@ -1000,8 +1000,6 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     this.cancelRequested = true;
     if (this.browserDownloadController) {
       this.browserDownloadController.abort();
-      this.browserDownloadController = undefined;
-      this.resetAddState();
       return;
     }
     this.downloads.cancelAdd().subscribe({
