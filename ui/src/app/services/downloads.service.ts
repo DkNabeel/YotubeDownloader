@@ -279,7 +279,7 @@ export class DownloadsService {
     signal?: AbortSignal,
   ): Promise<void> {
     return (async () => {
-      if (!stream.url || !/^https?:\\/\\//i.test(stream.url)) {
+      if (!stream.url || !/^https?:\/\//i.test(stream.url)) {
         throw new Error('The source did not provide a direct media URL.');
       }
       const response = await fetch(stream.url, {
