@@ -1112,6 +1112,29 @@ async def add(request):
     return web.Response(text=serializer.encode(status))
 
 
+@routes.post(config.URL_PREFIX + 'scan')
+async def scan(request):
+    """Inspect a single video URL and return available formats; never queues a download."""
+    post = await _read_json_request(request)
+    url = str(post.get('url') or '').strip()
+    if not url:
+        raise web.HTTPBadRequest(reason="missing 'url'")
+    ytdl_options_presets = _parse_ytdl_options_presets(post)
+    _require_configured_presets(ytdl_options_presets)
+    ytdl_options_overrides = _parse_ytdl_options_overrides(
+        post.get('ytdl_options_overrides'),
+        enabled=config.ALLOW_YTDL_OPTIONS_OVERRIDES,
+    )
+    video_password = post.get('video_password')
+    if video_password == '':
+        video_password = None
+    if video_password is not None and not isinstance(video_password, str):
+        raise web.HTTPBadRequest(reason='video_password must be a string')
+    result = await dqueue.scan(
+        url, ytdl_options_presets, ytdl_options_overrides, video_password)
+    return web.Response(text=serializer.encode(result), content_type='application/json')
+
+
 @routes.get(config.URL_PREFIX + 'formats')
 async def formats(request):
     """The download options /add accepts, with labels; see format_catalog."""
@@ -1553,6 +1576,7 @@ async def add_cors(request):
     return web.Response(text=serializer.encode({"status": "ok"}))
 
 app.router.add_route('OPTIONS', config.URL_PREFIX + 'add', add_cors)
+app.router.add_route('OPTIONS', config.URL_PREFIX + 'scan', add_cors)
 app.router.add_route('OPTIONS', config.URL_PREFIX + 'browse', add_cors)
 app.router.add_route('OPTIONS', config.URL_PREFIX + 'cancel-add', add_cors)
 app.router.add_route('OPTIONS', config.URL_PREFIX + 'retry', add_cors)
