@@ -341,7 +341,17 @@ export class DownloadsService {
       } finally {
         reader.releaseLock();
       }
-      const blob = new Blob(chunks, { type: response.headers.get('Content-Type') || 'application/octet-stream' });
+      // Copy streamed chunks into a concrete ArrayBuffer. TypeScript's
+      // Uint8Array buffer type may be SharedArrayBuffer-backed, which BlobPart
+      // does not accept in this build's DOM typings.
+      const mediaBuffer = new ArrayBuffer(chunks.reduce((sum, chunk) => sum + chunk.byteLength, 0));
+      const mediaBytes = new Uint8Array(mediaBuffer);
+      let mediaOffset = 0;
+      for (const chunk of chunks) {
+        mediaBytes.set(chunk, mediaOffset);
+        mediaOffset += chunk.byteLength;
+      }
+      const blob = new Blob([mediaBuffer], { type: response.headers.get('Content-Type') || 'application/octet-stream' });
       if (!blob.size) throw new Error('The source returned an empty media stream.');
       files.push({ name: `input${index}.${stream.ext || 'bin'}`, blob });
     }
