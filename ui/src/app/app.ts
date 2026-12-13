@@ -840,8 +840,8 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
       return;
     }
     const safeTitle = (result.title || 'video')
-      .replace(/[<>:"/\\|?*\\x00-\\x1F]/g, '_')
-      .replace(/\\s+/g, ' ')
+      .replace(/[<>:"/\\|?*\u0000-\u001F]/g, '_')
+      .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 160) || 'video';
     const extension = progressive.ext || 'mp4';
