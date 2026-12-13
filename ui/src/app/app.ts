@@ -861,7 +861,8 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
       .slice(0, 160) || 'video';
     const filename = `${safeTitle}.${extension}`;
     this.browserDownloadController?.abort();
-    this.browserDownloadController = new AbortController();
+    const controller = new AbortController();
+    this.browserDownloadController = controller;
     this.addInProgress = true;
     this.cancelRequested = false;
     this.browserDownloadProgress = 0;
@@ -876,7 +877,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
         this.browserDownloadProgress = total ? Math.min(100, Math.round(loaded / total * 100)) : 0;
         this.cdr.markForCheck();
       },
-      this.browserDownloadController.signal,
+      controller.signal,
     ).then(() => this.toasts.success('Downloaded directly in your browser. No media passed through Render.'))
       .catch(error => {
         if (!this.cancelRequested) {
