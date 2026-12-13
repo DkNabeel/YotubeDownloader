@@ -1,0 +1,62 @@
+name: browser-processing checks
+
+on:
+  push:
+    branches:
+      - browser-processing
+  pull_request:
+    branches:
+      - browser-processing
+
+permissions:
+  contents: read
+
+jobs:
+  quality-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable pnpm
+        run: npm install -g corepack && corepack enable
+
+      - name: Install frontend dependencies
+        working-directory: ui
+        run: pnpm install --frozen-lockfile
+
+      - name: Frontend lint
+        working-directory: ui
+        run: pnpm run lint
+
+      - name: Frontend build
+        working-directory: ui
+        run: pnpm run build
+
+      - name: Frontend tests
+        working-directory: ui
+        run: pnpm exec ng test --watch=false
+        env:
+          CI: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install backend dependencies
+        run: uv sync --frozen --group dev
+
+      - name: Backend compile check
+        run: uv run python -m compileall -q app
+
+      - name: Backend tests
+        run: uv run pytest app/tests/
