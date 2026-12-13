@@ -2114,7 +2114,10 @@ class DownloadQueue:
         formats = entry.get('formats') or []
         video_formats = [f for f in formats if f.get('height') and f.get('vcodec') not in (None, 'none')]
         audio_formats = [f for f in formats if f.get('acodec') not in (None, 'none') and f.get('vcodec') in (None, 'none')]
-        heights = sorted({int(f['height']) for f in video_formats if str(f.get('height')).isdigit()}, reverse=True)
+        # The downloader's validated quality selector supports these ceiling values.
+        # Only expose scanned resolutions that map to an existing, supported selector.
+        supported_heights = {240, 360, 480, 720, 1080, 1440, 2160}
+        heights = sorted({int(f['height']) for f in video_formats if str(f.get('height')).isdigit() and int(f['height']) in supported_heights}, reverse=True)
         if not heights:
             return {'status': 'error', 'msg': 'No downloadable video formats were found for this URL.'}
 
