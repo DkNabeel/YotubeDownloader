@@ -2162,14 +2162,6 @@ class DownloadQueue:
         # short-lived and may be IP-bound or blocked by CORS; the client must
         # report that honestly rather than assuming every source is browser-fetchable.
         def browser_format(fmt):
-            raw_headers = fmt.get('http_headers') or {}
-            safe_headers = {
-                str(k): str(v) for k, v in raw_headers.items()
-                if str(k).lower() in {
-                    'user-agent', 'referer', 'origin', 'accept',
-                    'accept-language', 'sec-fetch-mode',
-                }
-            }
             media_url = fmt.get('url')
             if not isinstance(media_url, str) or not media_url.startswith(('http://', 'https://')):
                 return None
@@ -2187,7 +2179,6 @@ class DownloadQueue:
                 'acodec': fmt.get('acodec'),
                 'filesize': fmt.get('filesize'),
                 'filesize_approx': fmt.get('filesize_approx'),
-                'http_headers': safe_headers,
             }
 
         browser_video = [item for fmt in video_formats if (item := browser_format(fmt))]

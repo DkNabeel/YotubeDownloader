@@ -59,7 +59,7 @@ export interface BrowserMediaFormat {
   acodec?: string | null;
   filesize?: number | null;
   filesize_approx?: number | null;
-  http_headers: Record<string, string>;
+  // Browser-managed request headers are intentionally not exposed or overridden.
 }
 
 export interface BrowserStreams {
@@ -283,7 +283,11 @@ export class DownloadsService {
     }
 
     const files: { name: string; blob: Blob }[] = [];
-    let totalBytes = 0;
+    const declaredSizes = streams.map(stream => stream.filesize || stream.filesize_approx || 0);
+    const hasCompleteSizeEstimate = declaredSizes.every(size => Number.isFinite(size) && size > 0);
+    let totalBytes = hasCompleteSizeEstimate
+      ? declaredSizes.reduce((sum, size) => sum + size, 0)
+      : 0;
     let loadedBytes = 0;
     for (let index = 0; index < streams.length; index++) {
       if (signal?.aborted) throw new DOMException('Download cancelled', 'AbortError');
@@ -306,7 +310,7 @@ export class DownloadsService {
       if (!response.ok) throw new Error(`Source rejected the browser request (HTTP ${response.status}). No Render relay was used.`);
       const length = Number(response.headers.get('Content-Length'));
       const expected = Number.isFinite(length) && length > 0 ? length : null;
-      if (expected) totalBytes += expected;
+      if (expected && !hasCompleteSizeEstimate) totalBytes += expected;
       const reader = response.body?.getReader();
       if (!reader) {
         const blob = await response.blob();
@@ -315,16 +319,24 @@ export class DownloadsService {
         continue;
       }
       const chunks: Uint8Array[] = [];
-      while (true) {
-        if (signal?.aborted) {
-          await reader.cancel();
-          throw new DOMException('Download cancelled', 'AbortError');
+      try {
+        while (true) {
+          if (signal?.aborted) {
+            await reader.cancel();
+            throw new DOMException('Download cancelled', 'AbortError');
+          }
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          loadedBytes += value.byteLength;
+          onProgress?.(loadedBytes, totalBytes || null, 'Fetching directly from source');
         }
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        loadedBytes += value.byteLength;
-        onProgress?.(loadedBytes, totalBytes || null, 'Fetching directly from source');
+      } catch (error) {
+        // Release the source connection promptly on network errors and cancellation.
+        await reader.cancel().catch(() => undefined);
+        throw error;
+      } finally {
+        reader.releaseLock();
       }
       const blob = new Blob(chunks, { type: response.headers.get('Content-Type') || 'application/octet-stream' });
       if (!blob.size) throw new Error('The source returned an empty media stream.');
