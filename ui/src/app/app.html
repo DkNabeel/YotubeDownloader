@@ -121,7 +121,8 @@
             } @else if (addInProgress) {
               <button class="btn btn-secondary btn-lg px-3 add-progress-btn" type="button" disabled>
                 <span class="spinner-border spinner-border-sm me-2" role="status"></span>
-                Adding...
+                {{ browserDownloadPhase || 'Adding...' }}
+                @if (browserDownloadProgress > 0) { {{ browserDownloadProgress }}% }
               </button>
               <button class="btn btn-outline-danger btn-lg px-3 add-cancel-btn"
                 type="button"
