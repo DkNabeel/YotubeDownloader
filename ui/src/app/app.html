@@ -133,10 +133,16 @@
             } @else {
               <!-- Download stays first in the DOM so Enter in the URL box submits it. -->
               <div class="btn-group download-split" ngbDropdown placement="bottom-end" container="body">
-                <button class="btn btn-primary btn-lg px-4" type="submit"
-                  (click)="addDownload()"
-                  [disabled]="downloads.loading">
-                  Download
+                <button class="btn btn-primary btn-lg px-4" type="button"
+                  (click)="scannedUrl === (addUrl ?? '').trim() && scanResult?.formats?.length ? addDownload() : scanVideo()"
+                  [disabled]="downloads.loading || scanning">
+                  @if (scanning) {
+                    <span class="spinner-border spinner-border-sm me-2" role="status"></span>Scanning...
+                  } @else if (scannedUrl === (addUrl ?? '').trim() && scanResult?.formats?.length) {
+                    Download
+                  } @else {
+                    Scan video
+                  }
                 </button>
                 <button class="btn btn-primary btn-lg dropdown-toggle dropdown-toggle-split" type="button"
                   ngbDropdownToggle
@@ -164,6 +170,7 @@
               class="form-control form-control-lg"
               placeholder="Enter video, channel, or playlist URL"
               [(ngModel)]="addUrl"
+              (ngModelChange)="urlChanged($event)"
               [ngModelOptions]="{standalone: true}"
               [disabled]="addInProgress || subscribeInProgress">
             <div class="btn-group w-100" role="group" aria-label="Download actions">
@@ -185,6 +192,31 @@
           </div>
         </div>
       </div>
+
+      @if (scanResult?.formats?.length && scannedUrl === (addUrl ?? '').trim()) {
+        <div class="alert alert-info d-flex flex-column flex-md-row align-items-md-center gap-2 mb-3" role="status">
+          <div class="flex-grow-1">
+            <strong>{{ scanResult.title }}</strong>
+            <div class="small">
+              {{ scanResult.formats.length }} available video qualities detected.
+              @if (scanResult.duration) { Duration: {{ scanResult.duration | number:'1.0-0' }} seconds. }
+            </div>
+          </div>
+          <div class="small">
+            @if (quality === 'best') {
+              Best available: {{ formatScanSize(scanResult.formats[0].filesize) }}
+              @if (scanResult.formats[0].size_is_approximate) { (approx.) }
+            } @else {
+              @for (format of scanResult.formats; track format.height) {
+                @if (String(format.height) === quality) {
+                  Estimated size: {{ formatScanSize(format.filesize) }}
+                  @if (format.size_is_approximate) { (approx.) }
+                }
+              }
+            }
+          </div>
+        </div>
+      }
 
       <!-- Options Row: built from the server's catalog. Each type shows the
            fields it carries, in the order Type, Codec, Format, Quality, Tags,
@@ -239,7 +271,7 @@
               </select>
             </div>
           </div>
-          @if (qualities.length) {
+          @if ((downloadType !== 'video' && qualities.length) || (downloadType === 'video' && scanResult?.formats?.length)) {
           <div [class]="optionColumnClass()">
             <div class="input-group">
               <span class="input-group-text">Quality</span>
