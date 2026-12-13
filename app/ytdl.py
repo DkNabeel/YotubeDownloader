@@ -1759,7 +1759,7 @@ class DownloadQueue:
             opts['videopassword'] = video_password
         return opts
 
-    def __extract_info(self, url, ytdl_options_presets=None, ytdl_options_overrides=None, logger=None, video_password=None):
+    def __extract_info(self, url, ytdl_options_presets=None, ytdl_options_overrides=None, logger=None, video_password=None, full_format_scan=False):
         debug_logging = logging.getLogger().isEnabledFor(logging.DEBUG)
         user_opts = self._build_ytdl_options(ytdl_options_presets, ytdl_options_overrides, video_password)
         params = {
@@ -1767,7 +1767,7 @@ class DownloadQueue:
             'quiet': not debug_logging,
             'verbose': debug_logging,
             'no_color': True,
-            'extract_flat': True,
+            'extract_flat': not full_format_scan,
             'ignore_no_formats_error': True,
             'noplaylist': True,
             'paths': {"home": self.config.DOWNLOAD_DIR, "temp": self.config.TEMP_DIR},
@@ -2082,6 +2082,73 @@ class DownloadQueue:
             self._adds_in_flight -= 1
             if self._adds_in_flight == 0:
                 self._canceled_urls.clear()
+
+    async def scan(self, url, ytdl_options_presets=None, ytdl_options_overrides=None, video_password=None):
+        """Inspect one video and return its real formats without queueing or downloading."""
+        user_opts = self._build_ytdl_options(
+            ytdl_options_presets, ytdl_options_overrides, video_password)
+        proxies = download_proxies(user_opts)
+        url_error = await asyncio.get_running_loop().run_in_executor(
+            None, partial(validate_url, url,
+                          allow_private=self.config.ALLOW_PRIVATE_ADDRESSES,
+                          proxies=proxies))
+        if url_error is not None:
+            return {'status': 'error', 'msg': url_error}
+
+        extract_logger = _ExtractYtdlLogger()
+        try:
+            entry = await asyncio.get_running_loop().run_in_executor(
+                None,
+                partial(self.__extract_info, url, ytdl_options_presets,
+                        ytdl_options_overrides, extract_logger,
+                        video_password=video_password, full_format_scan=True),
+            )
+        except yt_dlp.utils.YoutubeDLError as exc:
+            return {'status': 'error', 'msg': str(exc)}
+        except Exception as exc:
+            log.exception('yt-dlp scan failed for %s', url)
+            return {'status': 'error', 'msg': unexpected_ytdl_error(exc)}
+        if not isinstance(entry, dict):
+            return {'status': 'error', 'msg': extract_logger.empty_result_message()}
+
+        formats = entry.get('formats') or []
+        video_formats = [f for f in formats if f.get('height') and f.get('vcodec') not in (None, 'none')]
+        audio_formats = [f for f in formats if f.get('acodec') not in (None, 'none') and f.get('vcodec') in (None, 'none')]
+        heights = sorted({int(f['height']) for f in video_formats if str(f.get('height')).isdigit()}, reverse=True)
+        if not heights:
+            return {'status': 'error', 'msg': 'No downloadable video formats were found for this URL.'}
+
+        choices = []
+        for height in heights:
+            matching = [f for f in video_formats if int(f.get('height') or 0) == height]
+            best_video = max(matching, key=lambda f: (f.get('filesize') or f.get('filesize_approx') or 0))
+            video_size = best_video.get('filesize') or best_video.get('filesize_approx')
+            separate_audio = [f for f in audio_formats if f.get('acodec') not in (None, 'none')]
+            best_audio = max(separate_audio, key=lambda f: (f.get('filesize') or f.get('filesize_approx') or 0), default=None)
+            audio_size = (best_audio.get('filesize') or best_audio.get('filesize_approx')) if best_audio else 0
+            estimated_size = (video_size + audio_size) if video_size and audio_size else (video_size or None)
+            choices.append({
+                'height': height,
+                'label': f'{height}p',
+                'filesize': estimated_size,
+                'size_is_approximate': bool(
+                    (best_video.get('filesize_approx') and not best_video.get('filesize'))
+                    or (best_audio and best_audio.get('filesize_approx') and not best_audio.get('filesize'))
+                    or (video_size and audio_size)
+                ),
+                'video_ext': best_video.get('ext'),
+                'audio_ext': best_audio.get('ext') if best_audio else None,
+                'requires_merge': bool(best_audio),
+                'fps': best_video.get('fps'),
+            })
+
+        return {
+            'status': 'ok',
+            'title': entry.get('title') or entry.get('fulltitle') or 'Video',
+            'duration': entry.get('duration'),
+            'thumbnail': entry.get('thumbnail'),
+            'formats': choices,
+        }
 
     async def __add(self, url, options: DownloadOptions, already, _add_gen, retry_entry):
         log.info(f'adding {url}: {options} {already=}')
