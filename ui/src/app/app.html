@@ -196,6 +196,10 @@
 
       @if (scanResult?.formats?.length && scannedUrl === (addUrl ?? '').trim()) {
         <div class="alert alert-info d-flex flex-column flex-md-row align-items-md-center gap-2 mb-3" role="status">
+          @if (scanResult.thumbnail) {
+            <img [src]="scanResult.thumbnail" [alt]="scanResult.title || 'Video thumbnail'"
+              class="rounded" style="width: 112px; max-height: 64px; object-fit: cover;">
+          }
           <div class="flex-grow-1">
             <strong>{{ scanResult.title }}</strong>
             <div class="small">
