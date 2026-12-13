@@ -131,14 +131,14 @@
                 <fa-icon [icon]="faTimesCircle" class="me-1" /> Cancel
               </button>
             } @else {
-              <!-- Download stays first in the DOM so Enter in the URL box submits it. -->
+              <!-- Primary action scans videos first; non-video downloads keep the original one-click flow. -->
               <div class="btn-group download-split" ngbDropdown placement="bottom-end" container="body">
                 <button class="btn btn-primary btn-lg px-4" type="button"
-                  (click)="scannedUrl === (addUrl ?? '').trim() && scanResult?.formats?.length ? addDownload() : scanVideo()"
+                  (click)="downloadType !== 'video' || (scannedUrl === (addUrl ?? '').trim() && scanResult?.formats?.length) ? addDownload() : scanVideo()"
                   [disabled]="downloads.loading || scanning">
                   @if (scanning) {
                     <span class="spinner-border spinner-border-sm me-2" role="status"></span>Scanning...
-                  } @else if (scannedUrl === (addUrl ?? '').trim() && scanResult?.formats?.length) {
+                  } @else if (downloadType !== 'video' || (scannedUrl === (addUrl ?? '').trim() && scanResult?.formats?.length)) {
                     Download
                   } @else {
                     Scan video
