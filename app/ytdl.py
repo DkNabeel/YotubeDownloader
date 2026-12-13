@@ -2112,8 +2112,18 @@ class DownloadQueue:
             return {'status': 'error', 'msg': extract_logger.empty_result_message()}
 
         formats = entry.get('formats') or []
-        video_formats = [f for f in formats if f.get('height') and f.get('vcodec') not in (None, 'none')]
-        audio_formats = [f for f in formats if f.get('acodec') not in (None, 'none') and f.get('vcodec') in (None, 'none')]
+        video_formats = [
+            f for f in formats
+            if f.get('height') and f.get('vcodec') not in (None, 'none')
+            and f.get('protocol') in ('http', 'https')
+            and isinstance(f.get('url'), str)
+        ]
+        audio_formats = [
+            f for f in formats
+            if f.get('acodec') not in (None, 'none') and f.get('vcodec') in (None, 'none')
+            and f.get('protocol') in ('http', 'https')
+            and isinstance(f.get('url'), str)
+        ]
         # The downloader's validated quality selector supports these ceiling values.
         # Only expose scanned resolutions that map to an existing, supported selector.
         supported_heights = {240, 360, 480, 720, 1080, 1440, 2160}
@@ -2163,6 +2173,9 @@ class DownloadQueue:
             media_url = fmt.get('url')
             if not isinstance(media_url, str) or not media_url.startswith(('http://', 'https://')):
                 return None
+            # Browser fetch expects a single HTTP media resource. HLS/DASH
+            # manifests and fragment protocols require a separate demuxer and
+            # are deliberately not advertised as direct-download streams.
             return {
                 'format_id': str(fmt.get('format_id') or ''),
                 'url': media_url,
