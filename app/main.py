@@ -1170,7 +1170,20 @@ async def scan(request):
         streams = result.get('browser_streams') or {}
         for role in ('video', 'audio'):
             for item in streams.get(role, []):
-                token = _issue_browser_media_token(item.get('url', ''), item.get('http_headers') or {})
+                media_url = item.get('url', '')
+                headers = item.get('http_headers') or {}
+                host = (urlparse(media_url).hostname or '').lower()
+                # Keep the source URL in the browser response only for likely
+                # CORS-capable hosts. YouTube/googlevideo URLs are deliberately
+                # relay-only because they are commonly IP-bound and deny CORS.
+                blocked_hosts = ('youtube.com', 'googlevideo.com', 'ytimg.com')
+                direct_ok = (
+                    media_url.startswith('https://')
+                    and not any(host == blocked or host.endswith('.' + blocked) for blocked in blocked_hosts)
+                    and 'ip' not in parse_qs(urlparse(media_url).query)
+                )
+                token = _issue_browser_media_token(media_url, headers)
+                item['direct_url'] = media_url if direct_ok else None
                 item.pop('url', None)
                 item['relay_url'] = f"{config.URL_PREFIX}browser-media/{token}" if token else None
     return web.Response(text=serializer.encode(result), content_type='application/json')
