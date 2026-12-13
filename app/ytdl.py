@@ -2125,7 +2125,8 @@ class DownloadQueue:
             video_size = best_video.get('filesize') or best_video.get('filesize_approx')
             separate_audio = [f for f in audio_formats if f.get('acodec') not in (None, 'none')]
             best_audio = max(separate_audio, key=lambda f: (f.get('filesize') or f.get('filesize_approx') or 0), default=None)
-            audio_size = (best_audio.get('filesize') or best_audio.get('filesize_approx')) if best_audio else 0
+            needs_audio = best_video.get('acodec') in (None, 'none')
+            audio_size = (best_audio.get('filesize') or best_audio.get('filesize_approx')) if best_audio and needs_audio else 0
             estimated_size = (video_size + audio_size) if video_size and audio_size else (video_size or None)
             choices.append({
                 'height': height,
@@ -2134,11 +2135,11 @@ class DownloadQueue:
                 'size_is_approximate': bool(
                     (best_video.get('filesize_approx') and not best_video.get('filesize'))
                     or (best_audio and best_audio.get('filesize_approx') and not best_audio.get('filesize'))
-                    or (video_size and audio_size)
+                    or (video_size and audio_size and needs_audio)
                 ),
                 'video_ext': best_video.get('ext'),
                 'audio_ext': best_audio.get('ext') if best_audio else None,
-                'requires_merge': bool(best_audio),
+                'requires_merge': bool(needs_audio and best_audio),
                 'fps': best_video.get('fps'),
             })
 
