@@ -305,7 +305,10 @@ export class DownloadsService {
         });
       } catch (error) {
         if (signal?.aborted) throw new DOMException('Download cancelled', 'AbortError');
-        throw new Error('Direct browser fetch was blocked by the source or its CORS policy. No Render relay was used.');
+        throw new Error(
+          'Direct browser fetch was blocked by the source or its CORS policy. No Render relay was used.',
+          { cause: error },
+        );
       }
       if (!response.ok) throw new Error(`Source rejected the browser request (HTTP ${response.status}). No Render relay was used.`);
       const length = Number(response.headers.get('Content-Length'));

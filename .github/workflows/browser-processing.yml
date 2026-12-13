@@ -9,7 +9,7 @@ on:
       - browser-processing
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   quality-checks:
@@ -25,18 +25,6 @@ jobs:
 
       - name: Enable pnpm
         run: npm install -g corepack && corepack enable
-
-      - name: Refresh lockfile for declared frontend dependencies
-        working-directory: ui
-        run: |
-          pnpm install --lockfile-only --no-frozen-lockfile
-          if ! git diff --quiet -- pnpm-lock.yaml; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add pnpm-lock.yaml
-            git commit -m "build: update pnpm lockfile for browser FFmpeg"
-            git push origin HEAD:browser-processing
-          fi
 
       - name: Install frontend dependencies
         working-directory: ui

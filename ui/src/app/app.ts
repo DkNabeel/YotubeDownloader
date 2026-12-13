@@ -855,6 +855,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     }
 
     const safeTitle = (result.title || 'video')
+      // eslint-disable-next-line no-control-regex
       .replace(/[<>:"/\\|?*\u0000-\u001F]/g, '_')
       .replace(/\s+/g, ' ')
       .trim()
