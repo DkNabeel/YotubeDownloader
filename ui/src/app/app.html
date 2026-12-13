@@ -186,6 +186,7 @@
               class="form-control form-control-lg"
               placeholder="Enter video, channel, or playlist URL"
               [(ngModel)]="addUrl"
+              (ngModelChange)="urlChanged($event)"
               [ngModelOptions]="{standalone: true}"
               [disabled]="addInProgress || subscribeInProgress">
             <ng-container [ngTemplateOutlet]="urlBarActions" />
@@ -203,17 +204,13 @@
             </div>
           </div>
           <div class="small">
-            @if (quality === 'best') {
-              Best available: {{ formatScanSize(scanResult.formats[0].filesize) }}
-              @if (scanResult.formats[0].size_is_approximate) { (approx.) }
+            @if (selectedScanFormat(); as selectedFormat) {
+              Estimated size: {{ formatScanSize(selectedFormat.filesize) }}
+              @if (selectedFormat.size_is_approximate) { (approx.) }
             } @else {
-              @for (format of scanResult.formats; track format.height) {
-                @if (String(format.height) === quality) {
-                  Estimated size: {{ formatScanSize(format.filesize) }}
-                  @if (format.size_is_approximate) { (approx.) }
-                }
-              }
+              Size unavailable
             }
+          </div>
           </div>
         </div>
       }
