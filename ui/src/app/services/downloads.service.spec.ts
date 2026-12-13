@@ -477,6 +477,15 @@ describe('DownloadsService', () => {
     expect(service.customDirs['download_dir']).toEqual(['']);
   });
 
+  it('rejects non-HTTP media URLs before attempting a browser fetch', async () => {
+    await expect(
+      service.downloadBrowserMedia(
+        [{ format_id: 'bad', url: 'javascript:alert(1)', ext: 'mp4' }],
+        'video.mp4',
+      ),
+    ).rejects.toThrow('The scan did not provide valid direct media URLs.');
+  });
+
   afterEach(() => {
     httpMock.verify();
   });
