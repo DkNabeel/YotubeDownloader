@@ -10,7 +10,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { faTrashAlt, faCheckCircle, faTimesCircle, faCheck, faDownload, faFileImport, faFileExport, faCopy, faClock, faTachometerAlt, faChevronRight, faChevronDown, faUpload } from '@fortawesome/free-solid-svg-icons';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { CookieService } from 'ngx-cookie-service';
-import { ADD_REQUEST_CONCURRENCY, AddDownloadPayload, DownloadsService, ScanResult } from './services/downloads.service';
+import { ADD_REQUEST_CONCURRENCY, AddDownloadPayload, BrowserMediaFormat, DownloadsService, ScanResult } from './services/downloads.service';
 import { MeTubeSocket } from './services/metube-socket.service';
 import { SubscriptionsService } from './services/subscriptions.service';
 import { ToastService } from './services/toast.service';
@@ -819,6 +819,48 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     return `${size.toFixed(size >= 100 || unit === 0 ? 0 : 1)} ${units[unit]}`;
   }
 
+  private downloadScannedVideoDirect(): void {
+    const result = this.scanResult;
+    const streams = result?.browser_streams;
+    if (!result || !streams?.video?.length) {
+      this.toasts.error('The scan did not return direct browser media streams.');
+      return;
+    }
+    const selected = this.selectedScanFormat();
+    const targetHeight = selected?.height ?? streams.video[0].height ?? null;
+    const candidates = streams.video.filter((item: BrowserMediaFormat) =>
+      item.height === targetHeight && item.url && item.protocol?.startsWith('http'));
+    // Direct-download test intentionally uses a progressive (audio + video)
+    // stream. Separate DASH tracks need a browser muxer; do not send them to
+    // the backend or relay them through Render.
+    const progressive = candidates.find(item =>
+      !!item.acodec && item.acodec !== 'none');
+    if (!progressive) {
+      this.toasts.error('This quality has separate video/audio tracks. Direct browser muxing is not enabled yet; no server download was started.');
+      return;
+    }
+    const safeTitle = (result.title || 'video')
+      .replace(/[<>:"/\\|?*\\x00-\\x1F]/g, '_')
+      .replace(/\\s+/g, ' ')
+      .trim()
+      .slice(0, 160) || 'video';
+    const extension = progressive.ext || 'mp4';
+    this.addInProgress = true;
+    this.cancelRequested = false;
+    this.cdr.markForCheck();
+    this.downloads.downloadBrowserMedia(progressive, `${safeTitle}.${extension}`)
+      .then(() => this.toasts.success('Browser download started. The media was fetched directly from the source.'))
+      .catch(error => {
+        if (!this.cancelRequested) {
+          this.toasts.error(error?.message || 'Direct browser fetch failed. The source may block browser access (CORS). No Render relay was used.');
+        }
+      })
+      .finally(() => {
+        this.resetAddState();
+        this.cdr.markForCheck();
+      });
+  }
+
   addDownload(overrides: Partial<AddDownloadPayload> = {}) {
     if (this.downloadType === 'video' && this.scannedUrl !== (this.addUrl ?? '').trim()) {
       this.toasts.error('Scan this video before downloading');
@@ -826,6 +868,11 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     }
     const payload = this.buildAddPayload(overrides);
     if (!this.validateAddSettings(payload)) {
+      return;
+    }
+
+    if (this.downloadType === 'video') {
+      this.downloadScannedVideoDirect();
       return;
     }
 
