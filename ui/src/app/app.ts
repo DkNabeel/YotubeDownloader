@@ -10,7 +10,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { faTrashAlt, faCheckCircle, faTimesCircle, faCheck, faDownload, faFileImport, faFileExport, faCopy, faClock, faTachometerAlt, faChevronRight, faChevronDown, faUpload } from '@fortawesome/free-solid-svg-icons';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { CookieService } from 'ngx-cookie-service';
-import { ADD_REQUEST_CONCURRENCY, AddDownloadPayload, DownloadsService } from './services/downloads.service';
+import { ADD_REQUEST_CONCURRENCY, AddDownloadPayload, DownloadsService, ScanResult } from './services/downloads.service';
 import { MeTubeSocket } from './services/metube-socket.service';
 import { SubscriptionsService } from './services/subscriptions.service';
 import { ToastService } from './services/toast.service';
@@ -98,6 +98,9 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   ytdlOptionsOverrides: string;
   ytdlOptionPresetNames: string[] = [];
   addInProgress = false;
+  scanning = false;
+  scanResult: ScanResult | null = null;
+  scannedUrl = '';
   cancelRequested = false;
   subscribeInProgress = false;
   checkIntervalMinutes = 60;
@@ -251,6 +254,8 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   }
 
   downloadTypeChanged() {
+    this.scanResult = null;
+    this.scannedUrl = '';
     this.saveSelection(this.previousDownloadType);
     this.restoreSelection(this.downloadType);
     this.settings.set('metube_download_type', this.downloadType);
@@ -262,6 +267,8 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   }
 
   codecChanged() {
+    this.scanResult = null;
+    this.scannedUrl = '';
     this.settings.set('metube_codec', this.codec);
     this.saveSelection(this.downloadType);
   }
@@ -475,6 +482,8 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   }
 
   formatChanged() {
+    this.scanResult = null;
+    this.scannedUrl = '';
     this.settings.set('metube_format', this.format);
     this.setQualities();
     this.saveSelection(this.downloadType);
@@ -740,7 +749,73 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     };
   }
 
+  urlChanged(value: string) {
+    this.addUrl = value;
+    this.scanResult = null;
+    this.scannedUrl = '';
+    if (this.downloadType === 'video') this.qualities = [];
+  }
+
+  scanVideo() {
+    const url = (this.addUrl ?? '').trim();
+    if (!url) {
+      this.toasts.error('Please enter a video URL first');
+      return;
+    }
+    if (this.downloadType !== 'video') {
+      this.toasts.error('Format scanning is available for video downloads');
+      return;
+    }
+    const payload = this.buildAddPayload({ url });
+    if (!this.validateAddSettings(payload)) return;
+
+    this.scanning = true;
+    this.scanResult = null;
+    this.scannedUrl = '';
+    this.downloads.scan(payload).subscribe({
+      next: (result) => {
+        this.scanning = false;
+        if (result.status !== 'ok' || !result.formats?.length) {
+          this.qualities = [];
+          this.toasts.error(result.msg || 'No downloadable video formats were found');
+          this.cdr.markForCheck();
+          return;
+        }
+        this.scanResult = result;
+        this.scannedUrl = url;
+        this.qualities = [
+          { id: 'best', text: 'Best available' },
+          ...result.formats.map(format => ({ id: String(format.height), text: format.label })),
+        ];
+        this.quality = 'best';
+        this.qualityChanged();
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        this.scanning = false;
+        this.toasts.error(error?.message || 'Video scan failed');
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  formatScanSize(bytes: number | null | undefined): string {
+    if (!bytes || bytes <= 0) return 'Size unavailable';
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    let size = bytes;
+    let unit = 0;
+    while (size >= 1024 && unit < units.length - 1) {
+      size /= 1024;
+      unit++;
+    }
+    return `${size.toFixed(size >= 100 || unit === 0 ? 0 : 1)} ${units[unit]}`;
+  }
+
   addDownload(overrides: Partial<AddDownloadPayload> = {}) {
+    if (this.downloadType === 'video' && this.scannedUrl !== (this.addUrl ?? '').trim()) {
+      this.toasts.error('Scan this video before downloading');
+      return;
+    }
     const payload = this.buildAddPayload(overrides);
     if (!this.validateAddSettings(payload)) {
       return;
@@ -759,6 +834,9 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
         }
         this.addUrl = '';
         this.videoPassword = '';
+        this.scanResult = null;
+        this.scannedUrl = '';
+        if (this.downloadType === 'video') this.qualities = [];
       }
       this.resetAddState();
     });
