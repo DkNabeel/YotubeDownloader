@@ -43,6 +43,7 @@ RUN chmod +x docker-entrypoint.sh && \
       build-essential && \
     curl -LsSf https://astral.sh/uv/install.sh | UV_INSTALL_DIR=/usr/local/bin sh && \
     UV_PROJECT_ENVIRONMENT=/usr/local uv sync --frozen --no-dev --compile-bytecode && \
+    uv pip install --python /usr/local/bin/python --upgrade "yt-dlp[default,curl-cffi,deno]==2026.12.12" && \
     uv cache clean && \
     rm -f /usr/local/bin/uv /usr/local/bin/uvx /usr/local/bin/uvw && \
     apt-get purge -y --auto-remove build-essential && \
