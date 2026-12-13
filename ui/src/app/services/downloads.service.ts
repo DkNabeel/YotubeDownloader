@@ -338,10 +338,20 @@ export class DownloadsService {
       const { FFmpeg } = await import('@ffmpeg/ffmpeg');
       const ffmpeg = new FFmpeg();
       const coreBase = 'https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd';
-      const coreURL = URL.createObjectURL(await (await fetch(`${coreBase}/ffmpeg-core.js`, { signal })).blob());
-      const wasmURL = URL.createObjectURL(await (await fetch(`${coreBase}/ffmpeg-core.wasm`, { signal })).blob());
+      let coreURL: string | undefined;
+      let wasmURL: string | undefined;
+      const abortMux = () => { void ffmpeg.terminate(); };
+      signal?.addEventListener('abort', abortMux, { once: true });
       try {
+        if (signal?.aborted) throw new DOMException('Download cancelled', 'AbortError');
+        const coreResponse = await fetch(`${coreBase}/ffmpeg-core.js`, { signal });
+        if (!coreResponse.ok) throw new Error('Could not load the browser FFmpeg engine.');
+        coreURL = URL.createObjectURL(await coreResponse.blob());
+        const wasmResponse = await fetch(`${coreBase}/ffmpeg-core.wasm`, { signal });
+        if (!wasmResponse.ok) throw new Error('Could not load the browser FFmpeg WebAssembly core.');
+        wasmURL = URL.createObjectURL(await wasmResponse.blob());
         await ffmpeg.load({ coreURL, wasmURL });
+        if (signal?.aborted) throw new DOMException('Download cancelled', 'AbortError');
         for (const file of files) {
           await ffmpeg.writeFile(file.name, new Uint8Array(await file.blob.arrayBuffer()));
         }
@@ -351,13 +361,16 @@ export class DownloadsService {
           '-map', '0:v:0', '-map', '1:a:0',
           '-c', 'copy', outputName,
         ]);
+        if (signal?.aborted) throw new DOMException('Download cancelled', 'AbortError');
         if (exitCode !== 0) throw new Error('Browser-side FFmpeg could not mux these streams.');
         const data = await ffmpeg.readFile(outputName);
+        if (typeof data === 'string') throw new Error('Browser-side FFmpeg returned invalid output.');
         output = new Blob([data as Uint8Array<ArrayBuffer>], { type: 'video/x-matroska' });
-        await ffmpeg.terminate();
       } finally {
-        URL.revokeObjectURL(coreURL);
-        URL.revokeObjectURL(wasmURL);
+        signal?.removeEventListener('abort', abortMux);
+        ffmpeg.terminate();
+        if (coreURL) URL.revokeObjectURL(coreURL);
+        if (wasmURL) URL.revokeObjectURL(wasmURL);
       }
     }
     if (!output.size) throw new Error('The browser produced an empty output file.');
