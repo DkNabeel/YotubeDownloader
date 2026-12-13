@@ -46,11 +46,32 @@ export interface ScanFormat {
   fps?: number | null;
 }
 
+export interface BrowserMediaFormat {
+  format_id: string;
+  url: string;
+  protocol?: string | null;
+  ext?: string | null;
+  height?: number | null;
+  fps?: number | null;
+  vcodec?: string | null;
+  acodec?: string | null;
+  filesize?: number | null;
+  filesize_approx?: number | null;
+  http_headers: Record<string, string>;
+}
+
+export interface BrowserStreams {
+  video: BrowserMediaFormat[];
+  audio: BrowserMediaFormat[];
+  expires_at?: number | null;
+}
+
 export interface ScanResult extends Status {
   title?: string;
   duration?: number | null;
   thumbnail?: string | null;
   formats?: ScanFormat[];
+  browser_streams?: BrowserStreams;
 }
 
 export interface BrowsePayload {
