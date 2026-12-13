@@ -340,7 +340,7 @@ export class DownloadsService {
         import('@ffmpeg/util'),
       ]);
       const ffmpeg = new FFmpeg();
-      const coreBase = 'https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd';
+      const coreBase = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
       let coreURL: string | undefined;
       let wasmURL: string | undefined;
       const abortMux = () => { void ffmpeg.terminate(); };
