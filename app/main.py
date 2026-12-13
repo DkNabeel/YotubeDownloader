@@ -16,6 +16,8 @@ import json
 import pathlib
 import re
 import time
+import secrets
+import aiohttp
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 from watchfiles import awatch
 
@@ -27,6 +29,35 @@ from subscriptions import SubscriptionManager, SubscriptionNotifier, Subscriptio
 from yt_dlp.version import __version__ as yt_dlp_version
 
 log = logging.getLogger('main')
+
+# Short-lived, server-issued media capabilities for browser-side downloads.
+# The token only references a URL returned by this instance's own yt-dlp scan;
+# clients never get to choose an arbitrary upstream URL (SSRF-safe relay).
+_BROWSER_MEDIA_TOKENS: dict[str, tuple[str, dict[str, str], float]] = {}
+_BROWSER_MEDIA_TOKEN_TTL = 15 * 60
+_BROWSER_MEDIA_MAX_TOKENS = 2048
+
+
+def _issue_browser_media_token(media_url: str, headers: dict[str, str]) -> str | None:
+    from url_guard import validate_url
+    if validate_url(media_url, allow_private=config.ALLOW_PRIVATE_ADDRESSES) is not None:
+        return None
+    now = time.time()
+    for key, (_, _, expires) in list(_BROWSER_MEDIA_TOKENS.items()):
+        if expires <= now:
+            _BROWSER_MEDIA_TOKENS.pop(key, None)
+    if len(_BROWSER_MEDIA_TOKENS) >= _BROWSER_MEDIA_MAX_TOKENS:
+        oldest = min(_BROWSER_MEDIA_TOKENS, key=lambda key: _BROWSER_MEDIA_TOKENS[key][2])
+        _BROWSER_MEDIA_TOKENS.pop(oldest, None)
+    token = secrets.token_urlsafe(32)
+    safe_headers = {
+        str(k): str(v) for k, v in headers.items()
+        if str(k).lower() in {'user-agent', 'accept', 'accept-language', 'referer'}
+    }
+    _BROWSER_MEDIA_TOKENS[token] = (media_url, safe_headers, now + _BROWSER_MEDIA_TOKEN_TTL)
+    return token
+
+
 
 _NIGHTLY_TIME_RE = re.compile(r'^([01]\d|2[0-3]):[0-5]\d$')
 _RESTART_FOR_UPDATE = False
@@ -1132,7 +1163,88 @@ async def scan(request):
         raise web.HTTPBadRequest(reason='video_password must be a string')
     result = await dqueue.scan(
         url, ytdl_options_presets, ytdl_options_overrides, video_password)
+    # Replace raw signed source URLs with short-lived same-origin relay tokens.
+    # The browser first attempts direct fetch only when a source explicitly
+    # supports it; the same-origin endpoint handles CORS/IP-bound sources.
+    if result.get('status') == 'ok':
+        streams = result.get('browser_streams') or {}
+        for role in ('video', 'audio'):
+            for item in streams.get(role, []):
+                token = _issue_browser_media_token(item.get('url', ''), item.get('http_headers') or {})
+                item.pop('url', None)
+                item['relay_url'] = f"{config.URL_PREFIX}browser-media/{token}" if token else None
     return web.Response(text=serializer.encode(result), content_type='application/json')
+
+
+@routes.get(config.URL_PREFIX + 'browser-media/{token}')
+async def browser_media(request):
+    """Stream a scanned media URL to the browser without storing it on disk."""
+    token = request.match_info.get('token', '')
+    target = _BROWSER_MEDIA_TOKENS.get(token)
+    if not target or target[2] <= time.time():
+        _BROWSER_MEDIA_TOKENS.pop(token, None)
+        raise web.HTTPGone(reason='Media link expired. Scan the URL again.')
+
+    from url_guard import validate_url
+    media_url, upstream_headers, _expires = target
+    headers = dict(upstream_headers)
+    headers['Accept-Encoding'] = 'identity'
+    range_header = request.headers.get('Range')
+    if range_header and re.fullmatch(r'bytes=\\d{1,15}-\\d{0,15}', range_header.strip()):
+        headers['Range'] = range_header.strip()
+
+    timeout = aiohttp.ClientTimeout(total=None, connect=20, sock_read=60)
+    session = aiohttp.ClientSession(timeout=timeout, auto_decompress=False)
+    upstream = None
+    try:
+        current_url = media_url
+        for _ in range(6):
+            error = await asyncio.get_running_loop().run_in_executor(
+                None, partial(validate_url, current_url, allow_private=config.ALLOW_PRIVATE_ADDRESSES))
+            if error:
+                raise web.HTTPForbidden(reason='Upstream media address was rejected.')
+            upstream = await session.get(current_url, headers=headers, allow_redirects=False)
+            if upstream.status in (301, 302, 303, 307, 308):
+                location = upstream.headers.get('Location')
+                upstream.release()
+                upstream = None
+                if not location:
+                    raise web.HTTPBadGateway(reason='Invalid upstream redirect.')
+                from urllib.parse import urljoin
+                current_url = urljoin(current_url, location)
+                continue
+            break
+        else:
+            raise web.HTTPBadGateway(reason='Too many upstream redirects.')
+
+        if upstream.status not in (200, 206):
+            status = upstream.status
+            upstream.release()
+            upstream = None
+            raise web.HTTPBadGateway(reason=f'Upstream refused the media request (HTTP {status}).')
+
+        pass_headers = {}
+        for name in ('Content-Type', 'Content-Length', 'Content-Range', 'Accept-Ranges', 'ETag', 'Last-Modified'):
+            value = upstream.headers.get(name)
+            if value:
+                pass_headers[name] = value
+        pass_headers['Cache-Control'] = 'no-store'
+        pass_headers['Content-Disposition'] = 'attachment'
+        response = web.StreamResponse(status=upstream.status, headers=pass_headers)
+        await response.prepare(request)
+        async for chunk in upstream.content.iter_chunked(256 * 1024):
+            await response.write(chunk)
+        await response.write_eof()
+        return response
+    except web.HTTPException:
+        raise
+    except (aiohttp.ClientError, asyncio.TimeoutError) as exc:
+        log.warning('Browser media relay failed: %s', type(exc).__name__)
+        raise web.HTTPBadGateway(reason='Could not stream media from the source.') from None
+    finally:
+        if upstream is not None:
+            upstream.release()
+        await session.close()
 
 
 @routes.get(config.URL_PREFIX + 'formats')
