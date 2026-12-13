@@ -2146,12 +2146,55 @@ class DownloadQueue:
                 'fps': best_video.get('fps'),
             })
 
+        # Browser-processing data: expose yt-dlp's resolved media URLs so the
+        # client can attempt direct browser fetches and local muxing. Never expose
+        # cookies or authorization credentials in this response. These URLs are
+        # short-lived and may be IP-bound or blocked by CORS; the client must
+        # report that honestly rather than assuming every source is browser-fetchable.
+        def browser_format(fmt):
+            raw_headers = fmt.get('http_headers') or {}
+            safe_headers = {
+                str(k): str(v) for k, v in raw_headers.items()
+                if str(k).lower() in {
+                    'user-agent', 'referer', 'origin', 'accept',
+                    'accept-language', 'sec-fetch-mode',
+                }
+            }
+            media_url = fmt.get('url')
+            if not isinstance(media_url, str) or not media_url.startswith(('http://', 'https://')):
+                return None
+            return {
+                'format_id': str(fmt.get('format_id') or ''),
+                'url': media_url,
+                'protocol': fmt.get('protocol'),
+                'ext': fmt.get('ext'),
+                'height': fmt.get('height'),
+                'fps': fmt.get('fps'),
+                'vcodec': fmt.get('vcodec'),
+                'acodec': fmt.get('acodec'),
+                'filesize': fmt.get('filesize'),
+                'filesize_approx': fmt.get('filesize_approx'),
+                'http_headers': safe_headers,
+            }
+
+        browser_video = [item for fmt in video_formats if (item := browser_format(fmt))]
+        browser_audio = [item for fmt in audio_formats if (item := browser_format(fmt))]
+
         return {
             'status': 'ok',
             'title': entry.get('title') or entry.get('fulltitle') or 'Video',
             'duration': entry.get('duration'),
             'thumbnail': entry.get('thumbnail'),
             'formats': choices,
+            'browser_streams': {
+                'video': browser_video,
+                'audio': browser_audio,
+                'expires_at': min(
+                    (fmt.get('url') and fmt.get('url_expiry') for fmt in formats
+                     if fmt.get('url_expiry')),
+                    default=None,
+                ),
+            },
         }
 
     async def __add(self, url, options: DownloadOptions, already, _add_gen, retry_entry):
