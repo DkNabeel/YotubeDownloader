@@ -799,6 +799,13 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     });
   }
 
+  selectedScanFormat() {
+    if (!this.scanResult?.formats?.length) return undefined;
+    return this.quality === 'best'
+      ? this.scanResult.formats[0]
+      : this.scanResult.formats.find(format => String(format.height) === this.quality);
+  }
+
   formatScanSize(bytes: number | null | undefined): string {
     if (!bytes || bytes <= 0) return 'Size unavailable';
     const units = ['B', 'KB', 'MB', 'GB', 'TB'];
