@@ -48,7 +48,9 @@ export interface ScanFormat {
 
 export interface BrowserMediaFormat {
   format_id: string;
-  url: string;
+  url?: string;
+  direct_url?: string | null;
+  relay_url?: string | null;
   protocol?: string | null;
   ext?: string | null;
   height?: number | null;
