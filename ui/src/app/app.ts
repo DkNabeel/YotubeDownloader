@@ -819,6 +819,10 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     return `${size.toFixed(size >= 100 || unit === 0 ? 0 : 1)} ${units[unit]}`;
   }
 
+  private browserDownloadController?: AbortController;
+  browserDownloadProgress = 0;
+  browserDownloadPhase = '';
+
   private downloadScannedVideoDirect(): void {
     const result = this.scanResult;
     const streams = result?.browser_streams;
@@ -828,34 +832,61 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     }
     const selected = this.selectedScanFormat();
     const targetHeight = selected?.height ?? streams.video[0].height ?? null;
-    const candidates = streams.video.filter((item: BrowserMediaFormat) =>
-      item.height === targetHeight && item.url && item.protocol?.startsWith('http'));
-    // Direct-download test intentionally uses a progressive (audio + video)
-    // stream. Separate DASH tracks need a browser muxer; do not send them to
-    // the backend or relay them through Render.
-    const progressive = candidates.find(item =>
-      !!item.acodec && item.acodec !== 'none');
-    if (!progressive) {
-      this.toasts.error('This quality has separate video/audio tracks. Direct browser muxing is not enabled yet; no server download was started.');
+    const video = streams.video
+      .filter(item => item.height === targetHeight && item.url && item.protocol?.startsWith('http'))
+      .sort((left, right) => (right.filesize || right.filesize_approx || 0) - (left.filesize || left.filesize_approx || 0))[0];
+    if (!video) {
+      this.toasts.error('No direct video stream was returned for the selected quality.');
       return;
     }
+
+    const selectedStreams: BrowserMediaFormat[] = [video];
+    let extension = video.ext || 'mkv';
+    if (!video.acodec || video.acodec === 'none') {
+      const audio = streams.audio
+        ?.filter(item => item.url && item.protocol?.startsWith('http') && item.acodec && item.acodec !== 'none')
+        .sort((left, right) => (right.filesize || right.filesize_approx || 0) - (left.filesize || left.filesize_approx || 0))[0];
+      if (!audio) {
+        this.toasts.error('This quality has separate video and audio, but no direct audio stream was returned.');
+        return;
+      }
+      selectedStreams.push(audio);
+      extension = 'mkv';
+    }
+
     const safeTitle = (result.title || 'video')
       .replace(/[<>:"/\\|?*\u0000-\u001F]/g, '_')
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 160) || 'video';
-    const extension = progressive.ext || 'mp4';
+    const filename = `${safeTitle}.${extension}`;
+    this.browserDownloadController?.abort();
+    this.browserDownloadController = new AbortController();
     this.addInProgress = true;
     this.cancelRequested = false;
+    this.browserDownloadProgress = 0;
+    this.browserDownloadPhase = 'Starting direct browser download';
     this.cdr.markForCheck();
-    this.downloads.downloadBrowserMedia(progressive, `${safeTitle}.${extension}`)
-      .then(() => this.toasts.success('Browser download started. The media was fetched directly from the source.'))
+
+    this.downloads.downloadBrowserMedia(
+      selectedStreams,
+      filename,
+      (loaded, total, phase) => {
+        this.browserDownloadPhase = phase;
+        this.browserDownloadProgress = total ? Math.min(100, Math.round(loaded / total * 100)) : 0;
+        this.cdr.markForCheck();
+      },
+      this.browserDownloadController.signal,
+    ).then(() => this.toasts.success('Downloaded directly in your browser. No media passed through Render.'))
       .catch(error => {
         if (!this.cancelRequested) {
-          this.toasts.error(error?.message || 'Direct browser fetch failed. The source may block browser access (CORS). No Render relay was used.');
+          this.toasts.error(error?.message || 'Direct browser download failed. The source may block CORS. No Render relay was used.');
         }
       })
       .finally(() => {
+        this.browserDownloadController = undefined;
+        this.browserDownloadPhase = '';
+        this.browserDownloadProgress = 0;
         this.resetAddState();
         this.cdr.markForCheck();
       });
@@ -967,6 +998,12 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
 
   cancelAdding() {
     this.cancelRequested = true;
+    if (this.browserDownloadController) {
+      this.browserDownloadController.abort();
+      this.browserDownloadController = undefined;
+      this.resetAddState();
+      return;
+    }
     this.downloads.cancelAdd().subscribe({
       next: () => {
         this.addRequestSub?.unsubscribe();
