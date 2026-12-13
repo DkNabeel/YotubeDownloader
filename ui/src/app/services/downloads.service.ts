@@ -278,7 +278,7 @@ export class DownloadsService {
     onProgress?: (loaded: number, total: number | null, phase: string) => void,
     signal?: AbortSignal,
   ): Promise<void> {
-    if (!streams.length || streams.some(stream => !stream.url || !/^https?:\\/\\//i.test(stream.url))) {
+    if (!streams.length || streams.some(stream => !stream.url || !/^https?:\/\//i.test(stream.url))) {
       throw new Error('The scan did not provide valid direct media URLs.');
     }
 
