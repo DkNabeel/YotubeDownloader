@@ -268,61 +268,109 @@ export class DownloadsService {
 
 
   /**
-   * Fetch media directly from the source in the visitor's browser.
-   * Deliberately no server/Render relay fallback: CORS or source denial is
-   * reported as a direct-fetch failure, not silently routed through Render.
+   * Download one or more streams directly from their origin in the visitor's
+   * browser. Separate DASH video/audio streams are muxed locally with FFmpeg.wasm.
+   * There is intentionally no server-side media proxy or relay fallback.
    */
-  public downloadBrowserMedia(
-    stream: BrowserMediaFormat,
+  public async downloadBrowserMedia(
+    streams: BrowserMediaFormat[],
     filename: string,
-    onProgress?: (loaded: number, total: number | null) => void,
+    onProgress?: (loaded: number, total: number | null, phase: string) => void,
     signal?: AbortSignal,
   ): Promise<void> {
-    return (async () => {
-      if (!stream.url || !/^https?:\/\//i.test(stream.url)) {
-        throw new Error('The source did not provide a direct media URL.');
+    if (!streams.length || streams.some(stream => !stream.url || !/^https?:\\/\\//i.test(stream.url))) {
+      throw new Error('The scan did not provide valid direct media URLs.');
+    }
+
+    const files: { name: string; blob: Blob }[] = [];
+    let totalBytes = 0;
+    let loadedBytes = 0;
+    for (let index = 0; index < streams.length; index++) {
+      if (signal?.aborted) throw new DOMException('Download cancelled', 'AbortError');
+      const stream = streams[index];
+      onProgress?.(loadedBytes, null, streams.length > 1 ? `Fetching stream ${index + 1}/${streams.length}` : 'Fetching directly from source');
+      let response: Response;
+      try {
+        response = await fetch(stream.url!, {
+          method: 'GET',
+          mode: 'cors',
+          credentials: 'omit',
+          cache: 'no-store',
+          referrerPolicy: 'no-referrer',
+          signal,
+        });
+      } catch (error) {
+        if (signal?.aborted) throw new DOMException('Download cancelled', 'AbortError');
+        throw new Error('Direct browser fetch was blocked by the source or its CORS policy. No Render relay was used.');
       }
-      const response = await fetch(stream.url, {
-        method: 'GET',
-        mode: 'cors',
-        credentials: 'omit',
-        cache: 'no-store',
-        referrerPolicy: 'no-referrer',
-        signal,
-      });
-      if (!response.ok) {
-        throw new Error(`Source rejected the browser request (HTTP ${response.status}).`);
+      if (!response.ok) throw new Error(`Source rejected the browser request (HTTP ${response.status}). No Render relay was used.`);
+      const length = Number(response.headers.get('Content-Length'));
+      const expected = Number.isFinite(length) && length > 0 ? length : null;
+      if (expected) totalBytes += expected;
+      const reader = response.body?.getReader();
+      if (!reader) {
+        const blob = await response.blob();
+        files.push({ name: `input${index}.${stream.ext || 'bin'}`, blob });
+        loadedBytes += blob.size;
+        continue;
       }
-      const headerLength = Number(response.headers.get('Content-Length'));
-      const total = Number.isFinite(headerLength) && headerLength > 0 ? headerLength : null;
-      let blob: Blob;
-      if (response.body) {
-        const reader = response.body.getReader();
-        const chunks: Uint8Array[] = [];
-        let loaded = 0;
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          chunks.push(value);
-          loaded += value.byteLength;
-          onProgress?.(loaded, total);
+      const chunks: Uint8Array[] = [];
+      while (true) {
+        if (signal?.aborted) {
+          await reader.cancel();
+          throw new DOMException('Download cancelled', 'AbortError');
         }
-        blob = new Blob(chunks, { type: response.headers.get('Content-Type') || 'application/octet-stream' });
-      } else {
-        blob = await response.blob();
-        onProgress?.(blob.size, total);
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        loadedBytes += value.byteLength;
+        onProgress?.(loadedBytes, totalBytes || null, 'Fetching directly from source');
       }
-      if (!blob.size) throw new Error('The source returned an empty media file.');
-      const objectUrl = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = objectUrl;
-      anchor.download = filename;
-      anchor.style.display = 'none';
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
-    })();
+      const blob = new Blob(chunks, { type: response.headers.get('Content-Type') || 'application/octet-stream' });
+      if (!blob.size) throw new Error('The source returned an empty media stream.');
+      files.push({ name: `input${index}.${stream.ext || 'bin'}`, blob });
+    }
+
+    if (signal?.aborted) throw new DOMException('Download cancelled', 'AbortError');
+    let output = files[0].blob;
+    if (files.length > 1) {
+      onProgress?.(loadedBytes, totalBytes || null, 'Muxing locally in your browser');
+      const { FFmpeg } = await import('@ffmpeg/ffmpeg');
+      const ffmpeg = new FFmpeg();
+      const coreBase = 'https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd';
+      const coreURL = URL.createObjectURL(await (await fetch(`${coreBase}/ffmpeg-core.js`, { signal })).blob());
+      const wasmURL = URL.createObjectURL(await (await fetch(`${coreBase}/ffmpeg-core.wasm`, { signal })).blob());
+      try {
+        await ffmpeg.load({ coreURL, wasmURL });
+        for (const file of files) {
+          await ffmpeg.writeFile(file.name, new Uint8Array(await file.blob.arrayBuffer()));
+        }
+        const outputName = 'output.mkv';
+        const exitCode = await ffmpeg.exec([
+          '-i', files[0].name, '-i', files[1].name,
+          '-map', '0:v:0', '-map', '1:a:0',
+          '-c', 'copy', outputName,
+        ]);
+        if (exitCode !== 0) throw new Error('Browser-side FFmpeg could not mux these streams.');
+        const data = await ffmpeg.readFile(outputName);
+        output = new Blob([data as Uint8Array<ArrayBuffer>], { type: 'video/x-matroska' });
+        await ffmpeg.terminate();
+      } finally {
+        URL.revokeObjectURL(coreURL);
+        URL.revokeObjectURL(wasmURL);
+      }
+    }
+    if (!output.size) throw new Error('The browser produced an empty output file.');
+    const objectUrl = URL.createObjectURL(output);
+    const anchor = document.createElement('a');
+    anchor.href = objectUrl;
+    anchor.download = filename;
+    anchor.style.display = 'none';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    onProgress?.(output.size, output.size, 'Download ready');
   }
 
   public getPresets() {
