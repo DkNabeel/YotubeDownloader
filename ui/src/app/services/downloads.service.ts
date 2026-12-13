@@ -35,6 +35,24 @@ export interface AddDownloadPayload {
   videoPassword?: string;
 }
 
+export interface ScanFormat {
+  height: number;
+  label: string;
+  filesize: number | null;
+  size_is_approximate: boolean;
+  video_ext?: string | null;
+  audio_ext?: string | null;
+  requires_merge: boolean;
+  fps?: number | null;
+}
+
+export interface ScanResult extends Status {
+  title?: string;
+  duration?: number | null;
+  thumbnail?: string | null;
+  formats?: ScanFormat[];
+}
+
 export interface BrowsePayload {
   url: string;
   playlistItemLimit: number;
@@ -198,6 +216,18 @@ export class DownloadsService {
     if (ce) body['clip_end'] = ce;
     if (payload.videoPassword) body['video_password'] = payload.videoPassword;
     return this.http.post<Status>('add', body).pipe(
+      catchError(this.handleHTTPError)
+    );
+  }
+
+  public scan(payload: Pick<AddDownloadPayload, 'url' | 'ytdlOptionsPresets' | 'ytdlOptionsOverrides' | 'videoPassword'>): Observable<ScanResult> {
+    const body: Record<string, unknown> = {
+      url: payload.url,
+      ytdl_options_presets: payload.ytdlOptionsPresets,
+      ytdl_options_overrides: payload.ytdlOptionsOverrides,
+    };
+    if (payload.videoPassword) body['video_password'] = payload.videoPassword;
+    return this.http.post<ScanResult>('scan', body).pipe(
       catchError(this.handleHTTPError)
     );
   }
