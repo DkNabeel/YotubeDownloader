@@ -266,6 +266,65 @@ export class DownloadsService {
     );
   }
 
+
+  /**
+   * Fetch media directly from the source in the visitor's browser.
+   * Deliberately no server/Render relay fallback: CORS or source denial is
+   * reported as a direct-fetch failure, not silently routed through Render.
+   */
+  public downloadBrowserMedia(
+    stream: BrowserMediaFormat,
+    filename: string,
+    onProgress?: (loaded: number, total: number | null) => void,
+    signal?: AbortSignal,
+  ): Promise<void> {
+    return (async () => {
+      if (!stream.url || !/^https?:\\/\\//i.test(stream.url)) {
+        throw new Error('The source did not provide a direct media URL.');
+      }
+      const response = await fetch(stream.url, {
+        method: 'GET',
+        mode: 'cors',
+        credentials: 'omit',
+        cache: 'no-store',
+        referrerPolicy: 'no-referrer',
+        signal,
+      });
+      if (!response.ok) {
+        throw new Error(`Source rejected the browser request (HTTP ${response.status}).`);
+      }
+      const headerLength = Number(response.headers.get('Content-Length'));
+      const total = Number.isFinite(headerLength) && headerLength > 0 ? headerLength : null;
+      let blob: Blob;
+      if (response.body) {
+        const reader = response.body.getReader();
+        const chunks: Uint8Array[] = [];
+        let loaded = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          loaded += value.byteLength;
+          onProgress?.(loaded, total);
+        }
+        blob = new Blob(chunks, { type: response.headers.get('Content-Type') || 'application/octet-stream' });
+      } else {
+        blob = await response.blob();
+        onProgress?.(blob.size, total);
+      }
+      if (!blob.size) throw new Error('The source returned an empty media file.');
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = filename;
+      anchor.style.display = 'none';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    })();
+  }
+
   public getPresets() {
     return this.http.get<{ presets: string[] }>('presets').pipe(
       catchError(() => of({ presets: [] }))
