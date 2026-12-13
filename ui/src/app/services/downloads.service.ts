@@ -335,7 +335,10 @@ export class DownloadsService {
     let output = files[0].blob;
     if (files.length > 1) {
       onProgress?.(loadedBytes, totalBytes || null, 'Muxing locally in your browser');
-      const { FFmpeg } = await import('@ffmpeg/ffmpeg');
+      const [{ FFmpeg }, { toBlobURL }] = await Promise.all([
+        import('@ffmpeg/ffmpeg'),
+        import('@ffmpeg/util'),
+      ]);
       const ffmpeg = new FFmpeg();
       const coreBase = 'https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd';
       let coreURL: string | undefined;
@@ -344,12 +347,9 @@ export class DownloadsService {
       signal?.addEventListener('abort', abortMux, { once: true });
       try {
         if (signal?.aborted) throw new DOMException('Download cancelled', 'AbortError');
-        const coreResponse = await fetch(`${coreBase}/ffmpeg-core.js`, { signal });
-        if (!coreResponse.ok) throw new Error('Could not load the browser FFmpeg engine.');
-        coreURL = URL.createObjectURL(await coreResponse.blob());
-        const wasmResponse = await fetch(`${coreBase}/ffmpeg-core.wasm`, { signal });
-        if (!wasmResponse.ok) throw new Error('Could not load the browser FFmpeg WebAssembly core.');
-        wasmURL = URL.createObjectURL(await wasmResponse.blob());
+        coreURL = await toBlobURL(`${coreBase}/ffmpeg-core.js`, 'text/javascript');
+        if (signal?.aborted) throw new DOMException('Download cancelled', 'AbortError');
+        wasmURL = await toBlobURL(`${coreBase}/ffmpeg-core.wasm`, 'application/wasm');
         await ffmpeg.load({ coreURL, wasmURL });
         if (signal?.aborted) throw new DOMException('Download cancelled', 'AbortError');
         for (const file of files) {
