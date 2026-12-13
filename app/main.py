@@ -16,8 +16,6 @@ import json
 import pathlib
 import re
 import time
-import secrets
-import aiohttp
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 from watchfiles import awatch
 
