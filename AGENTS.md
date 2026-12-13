@@ -184,3 +184,36 @@ untrusted. Use the existing guards instead of hand-rolling:
 - Anything that becomes a filesystem path goes through `_is_within_directory` and
   `_sanitize_path_component` in `app/ytdl.py` — including values that arrive via
   yt-dlp metadata, which sites can influence.
+
+## DKdownloader browser-processing branch — strict owner instructions
+
+These rules apply to the experimental `browser-processing` branch and take
+priority for this feature over the general MeTube scope notes above:
+
+1. Work only on `browser-processing`. Never commit, merge, cherry-pick, push,
+   or otherwise modify `master` for this feature.
+2. The backend is metadata/control-plane only: accept the source URL, use
+   yt-dlp to inspect available formats, return title/thumbnail/duration/quality
+   and the selected stream URLs. It must not download, proxy, relay, cache,
+   transcode, mux, or store media bytes for browser-processing.
+3. The visitor's browser must fetch the selected media streams directly from
+   their original source using CORS-enabled `fetch`. If the source blocks the
+   request, CORS fails, the signed URL is IP-bound, or the stream is otherwise
+   inaccessible, report the failure to the user. Do not fall back to Render,
+   the backend, a proxy, a relay, or another server.
+4. For separate video and audio formats, fetch both streams in the browser and
+   mux them locally with FFmpeg.wasm. Never send media bytes to the backend for
+   muxing. Keep progressive audio+video streams as a direct single-stream path.
+5. The selected quality must determine the video stream. Pair it with a
+   compatible audio-only stream when needed. Do not silently substitute a
+   different resolution or start a server-side queue download.
+6. Show direct-fetch/mux progress and support cancellation in the browser.
+   Release object URLs, workers, readers, and temporary resources on success,
+   failure, and cancellation.
+7. Preserve existing non-video download behavior unless the owner explicitly
+   changes it. Keep the normal scan/quality-selection workflow.
+8. Do not claim the feature is complete or tested unless the frontend build,
+   lint, relevant tests, and a real browser-origin fetch test have actually
+   passed. State source/CORS limitations plainly.
+9. Do not introduce any Render media bandwidth consumption. Metadata API
+   requests are allowed; video/audio payload bytes are not.
