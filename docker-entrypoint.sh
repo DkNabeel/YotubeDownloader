@@ -40,6 +40,31 @@ run_supervised() {
     done
 }
 
+start_bgutil() {
+    echo "Starting BgUtils POT Provider (HTTP :4416)"
+    if [ "$(id -u)" -eq 0 ] && [ "$(id -g)" -eq 0 ]; then
+        gosu "${PUID}":"${PGID}" bgutil-pot server --verbose &
+    else
+        bgutil-pot server --verbose &
+    fi
+    BGUTIL_PID=$!
+
+    # Wait for the provider to accept requests before starting MeTube.
+    # Its previous output was redirected to /tmp, hiding startup failures.
+    attempt=0
+    until curl -fsS http://127.0.0.1:4416/ping >/dev/null 2>&1; do
+        attempt=$((attempt + 1))
+        if [ "$attempt" -ge 20 ]; then
+            echo "ERROR: BgUtils POT Provider did not become ready on 127.0.0.1:4416"
+            kill "$BGUTIL_PID" 2>/dev/null || true
+            wait "$BGUTIL_PID" 2>/dev/null || true
+            return 1
+        fi
+        sleep 1
+    done
+    echo "BgUtils POT Provider is ready"
+}
+
 nightly_enabled() {
     [ -n "${YTDL_NIGHTLY_UPDATE_TIME}" ]
 }
@@ -63,16 +88,14 @@ if [ $(id -u) -eq 0 ] && [ $(id -g) -eq 0 ]; then
         echo "YTDL_NIGHTLY_UPDATE_TIME is set to ${YTDL_NIGHTLY_UPDATE_TIME}; upgrading yt-dlp on startup"
         do_upgrade || true
     fi
-    echo "Starting BgUtils POT Provider"
-    gosu "${PUID}":"${PGID}" bgutil-pot server >/tmp/bgutil-pot.log 2>&1 &
+    start_bgutil || exit 1
     echo "Running MeTube as user ${PUID}:${PGID}"
     run_supervised gosu "${PUID}":"${PGID}" python3 app/main.py
     exit $?
 else
     echo "User set by docker; running MeTube as $(id -u):$(id -g)"
     disable_nightly_for_non_root
-    echo "Starting BgUtils POT Provider"
-    bgutil-pot server >/tmp/bgutil-pot.log 2>&1 &
+    start_bgutil || exit 1
     run_supervised python3 app/main.py
     exit $?
 fi

@@ -62,7 +62,11 @@ class _DownloadYtdlLogger:
         return list(self._warnings)
 
     def debug(self, msg):
-        log.debug('%s', msg)
+        # Keep PO-token provider diagnostics visible in normal Render logs.
+        if msg is not None and '[pot' in str(msg).lower():
+            log.info('%s', msg)
+        else:
+            log.debug('%s', msg)
 
     def warning(self, msg):
         log.warning('%s', msg)
@@ -1762,6 +1766,19 @@ class DownloadQueue:
     def __extract_info(self, url, ytdl_options_presets=None, ytdl_options_overrides=None, logger=None, video_password=None, full_format_scan=False):
         debug_logging = logging.getLogger().isEnabledFor(logging.DEBUG)
         user_opts = self._build_ytdl_options(ytdl_options_presets, ytdl_options_overrides, video_password)
+        if full_format_scan:
+            # Explicitly select the bundled BgUtils HTTP PO-token provider.
+            # mweb supports GVS PO tokens; preserve any operator-supplied args.
+            extractor_args = copy.deepcopy(user_opts.get('extractor_args') or {})
+            if not isinstance(extractor_args, dict):
+                extractor_args = {}
+            youtube_args = extractor_args.setdefault('youtube', {})
+            if isinstance(youtube_args, dict):
+                youtube_args.setdefault('player_client', ['mweb'])
+            pot_args = extractor_args.setdefault('youtubepot-bgutilhttp', {})
+            if isinstance(pot_args, dict):
+                pot_args.setdefault('base_url', ['http://127.0.0.1:4416'])
+            user_opts['extractor_args'] = extractor_args
         params = {
             **user_opts,
             'quiet': not debug_logging,
