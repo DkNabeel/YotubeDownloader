@@ -100,6 +100,8 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   ytdlOptionPresetNames: string[] = [];
   addInProgress = false;
   scanning = false;
+  downloadStarting = false;
+  private downloadStartingTimer?: ReturnType<typeof setTimeout>;
   scanResult: ScanResult | null = null;
   scannedUrl = '';
   cancelRequested = false;
@@ -246,6 +248,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.addRequestSub?.unsubscribe();
+    if (this.downloadStartingTimer) clearTimeout(this.downloadStartingTimer);
     this.colorSchemeMediaQuery.removeEventListener('change', this.onColorSchemeChanged);
   }
 
@@ -837,6 +840,16 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     // native download manager. No completed media file is written server-side.
     if (this.downloadType === 'video' && payload.scanToken) {
       const height = this.quality === 'best' ? 'best' : this.quality;
+      // The server waits for the first media bytes before sending browser download headers.
+      // Show a brief status so users know to keep this page open during that startup delay.
+      this.downloadStarting = true;
+      if (this.downloadStartingTimer) clearTimeout(this.downloadStartingTimer);
+      this.cdr.markForCheck();
+      this.downloadStartingTimer = setTimeout(() => {
+        this.downloadStarting = false;
+        this.downloadStartingTimer = undefined;
+        this.cdr.markForCheck();
+      }, 15000);
       const anchor = document.createElement('a');
       anchor.href = 'stream/' + encodeURIComponent(payload.scanToken) + '?height=' + encodeURIComponent(height);
       anchor.style.display = 'none';
