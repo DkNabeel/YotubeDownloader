@@ -158,6 +158,56 @@ yt-dlp <url>
 
 The [Troubleshooting FAQ](https://github.com/alexta69/metube/wiki/Troubleshooting-FAQ) covers common problems. Ask questions in [Discussions](https://github.com/alexta69/metube/discussions/categories/q-a); [issues](https://github.com/alexta69/metube/issues) are for bugs in MeTube itself.
 
+
+## Run locally on Windows with VS Code
+
+This fork can run directly on your Windows PC. The backend, yt-dlp and FFmpeg run on your
+computer; completed files are saved locally. No Render service is involved in this workflow.
+
+### Prerequisites
+
+1. Install **Git** and **Visual Studio Code**.
+2. Install **Node.js 22.23.2 or a later Node 22.x release**. The Angular CLI in this repository
+   requires a recent Node 22 release.
+3. Install **uv** (for example, with `winget install --id astral-sh.uv -e`).
+4. Install **FFmpeg** and make sure `ffmpeg` is available on PATH (for example,
+   `winget install --id Gyan.FFmpeg.Shared -e`).
+5. In a new terminal, enable Corepack and install the Python runtime used by this project:
+
+   ```powershell
+   corepack enable
+   uv python install 3.14
+   ```
+
+### Start the app
+
+1. Pull the default branch and open the repository root folder in VS Code:
+
+   ```powershell
+   git pull origin master
+   code .
+   ```
+
+2. In VS Code, open **Terminal → Run Task… → Run Local App**.
+
+   The task automatically:
+   - syncs the locked Python dependencies with `uv sync --frozen`;
+   - installs the locked frontend dependencies with Corepack/pnpm;
+   - builds the Angular frontend into `ui/dist`;
+   - starts the aiohttp backend on `127.0.0.1:8081`.
+
+3. Open **http://127.0.0.1:8081**. Downloads are saved in the repository's `downloads`
+   directory. Keep the VS Code task terminal running while using the app; press **Ctrl+C** there
+   to stop the local server.
+
+You can also press **F5** and choose **Python: MeTube** to debug the backend. Its pre-launch task
+prepares the Python environment and builds the frontend first.
+
+The local server binds to loopback by default in the VS Code task, so it is not exposed to your
+Wi-Fi network or the public internet. The Angular proxy configuration is for `ng serve`
+development; the normal local workflow above serves the built frontend and API from the same
+backend origin.
+
 ## Scope and contributing
 
 MeTube's scope is deliberately narrow: it downloads well, and stops once the file is written. Tagging and library organization belong to dedicated tools — point [beets](https://beets.io) (headless, scriptable), [MusicBrainz Picard](https://picard.musicbrainz.org) (GUI, acoustic fingerprinting) or [Lidarr](https://lidarr.audio) (full library manager) at your `AUDIO_DOWNLOAD_DIR`.
