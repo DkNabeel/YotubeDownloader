@@ -1203,18 +1203,44 @@ async def stream_scanned_video(request):
         'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff',
     })
-    await response.prepare(request)
+
     async def drain_stderr():
         # Always drain diagnostics while streaming; otherwise a noisy extractor
         # can fill the OS pipe and stall the media stream.
+        messages = []
         while True:
             line = await process.stderr.readline()
             if not line:
                 break
-            log.error('direct stream worker: %s', line.decode('utf-8', errors='replace').rstrip())
+            message = line.decode('utf-8', errors='replace').rstrip()
+            if message:
+                messages.append(message)
+                log.error('Direct stream worker: %s', message)
+        return messages
+
     stderr_task = asyncio.create_task(drain_stderr())
     bytes_sent = 0
     try:
+        # Do not send attachment headers until yt-dlp has produced real media.
+        # Otherwise an immediate worker failure leaves the browser with a 0 KB
+        # file that looks like a successful download.
+        first_chunk = await process.stdout.read(256 * 1024)
+        if not first_chunk:
+            return_code = await process.wait()
+            stderr_messages = await stderr_task
+            detail = stderr_messages[-1] if stderr_messages else (
+                f'yt-dlp stream worker exited with code {return_code} without media output'
+            )
+            log.error('Direct stream failed before sending media: %s', detail)
+            return web.Response(
+                status=502,
+                text=f'Video stream could not be started: {detail}',
+                content_type='text/plain',
+            )
+
+        await response.prepare(request)
+        await response.write(first_chunk)
+        bytes_sent += len(first_chunk)
         while True:
             chunk = await process.stdout.read(256 * 1024)
             if not chunk:
@@ -1228,8 +1254,6 @@ async def stream_scanned_video(request):
                 'Direct stream worker exited with code %s after sending %s bytes',
                 return_code, bytes_sent,
             )
-        elif bytes_sent == 0:
-            log.error('Direct stream worker completed without sending media bytes')
     except (ConnectionResetError, asyncio.CancelledError):
         if process.returncode is None:
             process.kill()
