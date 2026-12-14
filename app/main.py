@@ -1200,6 +1200,15 @@ async def stream_scanned_video(request):
         'X-Content-Type-Options': 'nosniff',
     })
     await response.prepare(request)
+    async def drain_stderr():
+        # Always drain diagnostics while streaming; otherwise a noisy extractor
+        # can fill the OS pipe and stall the media stream.
+        while True:
+            line = await process.stderr.readline()
+            if not line:
+                break
+            log.debug('direct stream: %s', line.decode('utf-8', errors='replace').rstrip())
+    stderr_task = asyncio.create_task(drain_stderr())
     try:
         while True:
             chunk = await process.stdout.read(256 * 1024)
@@ -1207,6 +1216,7 @@ async def stream_scanned_video(request):
                 break
             await response.write(chunk)
         return_code = await process.wait()
+        await stderr_task
         if return_code:
             log.error('Direct stream worker exited with code %s', return_code)
     except (ConnectionResetError, asyncio.CancelledError):
