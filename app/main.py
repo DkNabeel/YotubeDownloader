@@ -424,6 +424,10 @@ serializer = ObjectSerializer()
 # the HTTP response (transferred by the server), not proof of bytes saved to disk.
 _STREAM_PROGRESS: dict[str, dict] = {}
 
+# Larger subprocess pipe/read batches reduce Python scheduling and HTTP write overhead.
+_STREAM_PIPE_LIMIT = 1024 * 1024
+_STREAM_CHUNK_SIZE = 1024 * 1024
+
 _STATE_DIR_REAL = os.path.realpath(config.STATE_DIR)
 
 
@@ -1207,6 +1211,7 @@ async def stream_scanned_video(request):
         url,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
+        limit=_STREAM_PIPE_LIMIT,
     )
 
     response = web.StreamResponse(status=200, headers={
@@ -1234,7 +1239,7 @@ async def stream_scanned_video(request):
     try:
         # Wait for real media bytes before sending attachment headers. A failed
         # yt-dlp process must never create a misleading 0 KB download.
-        first_chunk = await process.stdout.read(256 * 1024)
+        first_chunk = await process.stdout.read(_STREAM_CHUNK_SIZE)
         if not first_chunk:
             return_code = await process.wait()
             stderr_messages = await stderr_task
@@ -1254,7 +1259,7 @@ async def stream_scanned_video(request):
         bytes_sent += len(first_chunk)
         _STREAM_PROGRESS[token].update(bytes_sent=bytes_sent, status='downloading', updated_at=time.time())
         while True:
-            chunk = await process.stdout.read(256 * 1024)
+            chunk = await process.stdout.read(_STREAM_CHUNK_SIZE)
             if not chunk:
                 break
             bytes_sent += len(chunk)
