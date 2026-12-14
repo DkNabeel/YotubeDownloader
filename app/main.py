@@ -16,7 +16,8 @@ import json
 import pathlib
 import re
 import time
-from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
+import mimetypes
+from urllib.parse import parse_qs, urlencode, urlparse, urlunparse, quote
 from watchfiles import awatch
 
 import bg_tasks
@@ -1566,6 +1567,62 @@ if config.URL_PREFIX != '/':
     async def index_redirect_dir(request):
         return web.HTTPFound(config.URL_PREFIX)
 
+@routes.get(config.URL_PREFIX + 'file/{kind}/{filename:.*}')
+async def stream_completed_file(request):
+    """Stream a completed file as an attachment, then remove its server copy.
+
+    yt-dlp and ffmpeg still need temporary disk space while producing/merging
+    media. Once the browser has received the completed file, this endpoint
+    removes the stored copy so completed downloads do not accumulate.
+    """
+    kind = request.match_info['kind']
+    if kind not in ('video', 'audio'):
+        raise web.HTTPNotFound()
+    root = Path(config.AUDIO_DOWNLOAD_DIR if kind == 'audio' else config.DOWNLOAD_DIR).resolve()
+    relative = request.match_info['filename']
+    if not relative or Path(relative).is_absolute():
+        raise web.HTTPNotFound()
+    target = (root / relative).resolve()
+    try:
+        target.relative_to(root)
+    except ValueError:
+        raise web.HTTPNotFound()
+    if _is_within_state_dir(str(target)) or not target.is_file():
+        raise web.HTTPNotFound()
+
+    filename = target.name
+    content_type = mimetypes.guess_type(filename)[0] or 'application/octet-stream'
+    if filename.lower().endswith('.webm'):
+        content_type = 'video/webm'
+    response = web.StreamResponse(status=200, headers={
+        'Content-Type': content_type,
+        'Content-Length': str(target.stat().st_size),
+        'Content-Disposition': f"attachment; filename*=UTF-8''{quote(filename)}",
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'no-store',
+    })
+    await response.prepare(request)
+    completed = False
+    try:
+        with target.open('rb') as source:
+            while chunk := await asyncio.to_thread(source.read, 1024 * 1024):
+                await response.write(chunk)
+        await response.write_eof()
+        completed = True
+    except (ConnectionResetError, asyncio.CancelledError):
+        raise
+    finally:
+        # Keep the file if the client disconnected: it can be downloaded again.
+        if completed:
+            try:
+                target.unlink(missing_ok=True)
+            except OSError:
+                log.warning('Could not remove streamed download %s', target, exc_info=True)
+    return response
+
+
+routes.static(config.URL_PREFIX + 'download/', config.DOWNLOAD_DIR, show_index=config.DOWNLOAD_DIRS_INDEXABLE)
+routes.static(config.URL_PREFIX + 'audio_download/', config.AUDIO_DOWNLOAD_DIR, show_index=config.DOWNLOAD_DIRS_INDEXABLE)
 routes.static(config.URL_PREFIX + 'download/', config.DOWNLOAD_DIR, show_index=config.DOWNLOAD_DIRS_INDEXABLE)
 routes.static(config.URL_PREFIX + 'audio_download/', config.AUDIO_DOWNLOAD_DIR, show_index=config.DOWNLOAD_DIRS_INDEXABLE)
 routes.static(config.URL_PREFIX, os.path.join(config.BASE_DIR, 'ui/dist/metube/browser'))

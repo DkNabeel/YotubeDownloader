@@ -297,21 +297,14 @@ export class CompletedSectionComponent {
   }
 
   buildDownloadLink(download: Download) {
-    let baseDir = this.downloads.configuration["PUBLIC_HOST_URL"];
-    // Must match the server's directory rule exactly: ytdl.py writes to
-    // AUDIO_DOWNLOAD_DIR on download_type alone. Treating any .mp3 as audio
-    // sent the link to audio_download/ for mp3s produced under a video-type
-    // download (a postprocessor, a preset, or a legacy record), which the
-    // server had written to DOWNLOAD_DIR -- a 404 whenever the two differ.
-    if (download.download_type === 'audio') {
-      baseDir = this.downloads.configuration["PUBLIC_HOST_AUDIO_URL"];
-    }
-
-    if (download.folder) {
-      baseDir += this.encodeFolderPath(download.folder);
-    }
-
-    return baseDir + encodeURIComponent(download.filename);
+    const kind = download.download_type === 'audio' ? 'audio' : 'video';
+    const relativePath = [download.folder, download.filename]
+      .filter(Boolean)
+      .join('/');
+    return 'file/' + kind + '/' + relativePath
+      .split('/')
+      .map(segment => encodeURIComponent(segment))
+      .join('/');
   }
 
   // Web Share API support — primarily for iOS Safari / Chrome, lets the user
@@ -400,17 +393,14 @@ export class CompletedSectionComponent {
   }
 
   buildChapterDownloadLink(download: Download, chapterFilename: string) {
-    let baseDir = this.downloads.configuration["PUBLIC_HOST_URL"];
-    // Same server-side rule as buildDownloadLink above.
-    if (download.download_type === 'audio') {
-      baseDir = this.downloads.configuration["PUBLIC_HOST_AUDIO_URL"];
-    }
-
-    if (download.folder) {
-      baseDir += this.encodeFolderPath(download.folder);
-    }
-
-    return baseDir + encodeURIComponent(chapterFilename);
+    const kind = download.download_type === 'audio' ? 'audio' : 'video';
+    const relativePath = [download.folder, chapterFilename]
+      .filter(Boolean)
+      .join('/');
+    return 'file/' + kind + '/' + relativePath
+      .split('/')
+      .map(segment => encodeURIComponent(segment))
+      .join('/');
   }
 
   private encodeFolderPath(folder: string): string {
