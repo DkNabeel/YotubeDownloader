@@ -1189,7 +1189,7 @@ async def stream_scanned_video(request):
         f"install_socket_guard({bool(config.ALLOW_PRIVATE_ADDRESSES)!r}); "
         "from yt_dlp import YoutubeDL; "
         f"opts={{'format': {selector!r}, 'outtmpl': '-', 'quiet': True, 'no_warnings': True, "
-        "'external_downloader': {'default': 'ffmpeg'}, 'merge_output_format': 'matroska'}}; "
+        "'external_downloader': {'default': 'ffmpeg'}, 'merge_output_format': 'matroska'}; "
         f"YoutubeDL(opts).download([{url!r}])"
     )
     process = await asyncio.create_subprocess_exec(
