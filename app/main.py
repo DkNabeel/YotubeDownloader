@@ -1108,7 +1108,13 @@ async def add(request):
         bool(options.folder),
         options.auto_start,
     )
-    status = await dqueue.add(url, options)
+    scan_token = post.get('scan_token')
+    if scan_token is not None and not isinstance(scan_token, str):
+        raise web.HTTPBadRequest(reason="'scan_token' must be a string")
+    if scan_token and options.download_type == 'video':
+        status = await dqueue.add_scanned(url, options, scan_token)
+    else:
+        status = await dqueue.add(url, options)
     return web.Response(text=serializer.encode(status))
 
 

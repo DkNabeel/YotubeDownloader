@@ -1493,6 +1493,9 @@ class DownloadQueue:
         self._scheduled_probe_failures: dict[str, int] = {}
         self._live_monitor_task: Optional[asyncio.Task] = None
         self._live_monitor_wakeup = asyncio.Event()
+        # Short-lived, single-use results from the explicit format scan. Reusing
+        # these avoids a second metadata extraction when the user clicks Download.
+        self._scan_cache: dict[str, tuple[float, str, list, dict, str | None, dict]] = {}
 
     def cancel_add(self):
         self._add_generation += 1
@@ -2146,13 +2149,46 @@ class DownloadQueue:
                 'fps': best_video.get('fps'),
             })
 
+        # Cache the full extraction result for the Add request. Tokens are
+        # random, short-lived and single-use; the request must match the URL and
+        # extraction-affecting options used for this scan.
+        now = time.monotonic()
+        self._scan_cache = {
+            token: cached for token, cached in self._scan_cache.items()
+            if cached[0] > now
+        }
+        scan_token = __import__('secrets').token_urlsafe(24)
+        self._scan_cache[scan_token] = (
+            now + 300, url, list(ytdl_options_presets or []),
+            dict(ytdl_options_overrides or {}), video_password, entry,
+        )
         return {
             'status': 'ok',
+            'scan_token': scan_token,
             'title': entry.get('title') or entry.get('fulltitle') or 'Video',
             'duration': entry.get('duration'),
             'thumbnail': entry.get('thumbnail'),
             'formats': choices,
         }
+
+    async def add_scanned(self, url, options: DownloadOptions, scan_token: str):
+        """Queue a previously scanned single video without repeating extraction."""
+        cached = self._scan_cache.pop(scan_token, None)
+        if cached is None:
+            return {'status': 'error', 'msg': 'Scan expired. Please scan the video again.'}
+        expires, scanned_url, presets, overrides, password, entry = cached
+        if expires <= time.monotonic():
+            return {'status': 'error', 'msg': 'Scan expired. Please scan the video again.'}
+        if (
+            scanned_url != url
+            or presets != list(options.ytdl_options_presets or [])
+            or overrides != dict(options.ytdl_options_overrides or {})
+            or password != options.video_password
+        ):
+            return {'status': 'error', 'msg': 'Scan settings changed. Please scan the video again.'}
+        # scan() already ran URL validation and extraction. add_entry follows the
+        # normal queue path, including duplicate detection, persistence and events.
+        return await self.add_entry(entry, options)
 
     async def __add(self, url, options: DownloadOptions, already, _add_gen, retry_entry):
         log.info(f'adding {url}: {options} {already=}')

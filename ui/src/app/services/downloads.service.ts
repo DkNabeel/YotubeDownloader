@@ -33,6 +33,7 @@ export interface AddDownloadPayload {
   clipStart?: string;
   clipEnd?: string;
   videoPassword?: string;
+  scanToken?: string;
 }
 
 export interface ScanFormat {
@@ -47,6 +48,7 @@ export interface ScanFormat {
 }
 
 export interface ScanResult extends Status {
+  scan_token?: string;
   title?: string;
   duration?: number | null;
   thumbnail?: string | null;
@@ -210,6 +212,7 @@ export class DownloadsService {
       ytdl_options_presets: payload.ytdlOptionsPresets,
       ytdl_options_overrides: payload.ytdlOptionsOverrides,
     };
+    if (payload.scanToken) body['scan_token'] = payload.scanToken;
     const cs = payload.clipStart?.trim();
     const ce = payload.clipEnd?.trim();
     if (cs) body['clip_start'] = cs;

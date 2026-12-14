@@ -747,6 +747,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
       clipStart: overrides.clipStart ?? this.clipStart,
       clipEnd: overrides.clipEnd ?? this.clipEnd,
       videoPassword: overrides.videoPassword ?? this.videoPassword,
+      scanToken: overrides.scanToken,
     };
   }
 
@@ -824,7 +825,10 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
       this.toasts.error('Scan this video before downloading');
       return;
     }
-    const payload = this.buildAddPayload(overrides);
+    const payload = this.buildAddPayload({
+      ...overrides,
+      scanToken: this.downloadType === 'video' ? this.scanResult?.scan_token : undefined,
+    });
     if (!this.validateAddSettings(payload)) {
       return;
     }
