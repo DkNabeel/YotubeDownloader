@@ -2088,6 +2088,7 @@ class DownloadQueue:
 
     async def scan(self, url, ytdl_options_presets=None, ytdl_options_overrides=None, video_password=None):
         """Inspect one video and return its real formats without queueing or downloading."""
+        log.info('Starting video format scan for URL: %s', url)
         user_opts = self._build_ytdl_options(
             ytdl_options_presets, ytdl_options_overrides, video_password)
         proxies = download_proxies(user_opts)
@@ -2112,16 +2113,37 @@ class DownloadQueue:
             log.exception('yt-dlp scan failed for %s', url)
             return {'status': 'error', 'msg': unexpected_ytdl_error(exc)}
         if not isinstance(entry, dict):
-            return {'status': 'error', 'msg': extract_logger.empty_result_message()}
+            message = extract_logger.empty_result_message()
+            log.warning('Video format scan returned no metadata for %s: %s', url, message)
+            return {'status': 'error', 'msg': message}
 
         formats = entry.get('formats') or []
         video_formats = [f for f in formats if f.get('height') and f.get('vcodec') not in (None, 'none')]
+        log.info(
+            'Video scan extracted metadata for %s: title=%r, formats=%d, video_formats=%d, '
+            'heights=%s, extractor_errors=%s',
+            url,
+            entry.get('title'),
+            len(formats),
+            len(video_formats),
+            sorted({str(f.get('height')) for f in video_formats}),
+            extract_logger.errors[-3:],
+        )
         audio_formats = [f for f in formats if f.get('acodec') not in (None, 'none') and f.get('vcodec') in (None, 'none')]
         # The downloader's validated quality selector supports these ceiling values.
         # Only expose scanned resolutions that map to an existing, supported selector.
         supported_heights = {240, 360, 480, 720, 1080, 1440, 2160}
         heights = sorted({int(f['height']) for f in video_formats if str(f.get('height')).isdigit() and int(f['height']) in supported_heights}, reverse=True)
         if not heights:
+            log.warning(
+                'No supported video resolutions found for %s. yt-dlp returned %d formats; '
+                'video formats=%d; raw heights=%s; extractor_errors=%s',
+                url,
+                len(formats),
+                len(video_formats),
+                sorted({str(f.get('height')) for f in video_formats}),
+                extract_logger.errors[-3:],
+            )
             return {'status': 'error', 'msg': 'No downloadable video formats were found for this URL.'}
 
         choices = []
