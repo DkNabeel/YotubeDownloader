@@ -9,6 +9,8 @@
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/app/main.py",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Prepare Local App",
             "windows": {
                 "env": {
                     "DOWNLOAD_DIR": "${env:USERPROFILE}/Downloads",
