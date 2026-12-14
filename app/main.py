@@ -1180,8 +1180,12 @@ async def stream_scanned_video(request):
     selector = f"bv*[height<={selected_height}]+ba/b[height<={selected_height}]"
     if height_value == 'best':
         selector = 'bv*+ba/b'
+    # The worker runs from the repository root, so explicitly add app/ to sys.path.
+    app_module_dir = str(Path(__file__).resolve().parent)
     worker = (
-        "import sys; from url_guard import install_socket_guard; "
+        "import sys; "
+        f"sys.path.insert(0, {app_module_dir!r}); "
+        "from url_guard import install_socket_guard; "
         f"install_socket_guard({bool(config.ALLOW_PRIVATE_ADDRESSES)!r}); "
         "from yt_dlp import YoutubeDL; "
         f"opts={{'format': {selector!r}, 'outtmpl': '-', 'quiet': True, 'no_warnings': True, "
@@ -1207,18 +1211,25 @@ async def stream_scanned_video(request):
             line = await process.stderr.readline()
             if not line:
                 break
-            log.debug('direct stream: %s', line.decode('utf-8', errors='replace').rstrip())
+            log.error('direct stream worker: %s', line.decode('utf-8', errors='replace').rstrip())
     stderr_task = asyncio.create_task(drain_stderr())
+    bytes_sent = 0
     try:
         while True:
             chunk = await process.stdout.read(256 * 1024)
             if not chunk:
                 break
+            bytes_sent += len(chunk)
             await response.write(chunk)
         return_code = await process.wait()
         await stderr_task
         if return_code:
-            log.error('Direct stream worker exited with code %s', return_code)
+            log.error(
+                'Direct stream worker exited with code %s after sending %s bytes',
+                return_code, bytes_sent,
+            )
+        elif bytes_sent == 0:
+            log.error('Direct stream worker completed without sending media bytes')
     except (ConnectionResetError, asyncio.CancelledError):
         if process.returncode is None:
             process.kill()
