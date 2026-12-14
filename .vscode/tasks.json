@@ -1,0 +1,82 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Python: Sync dependencies",
+      "type": "process",
+      "command": "uv",
+      "args": [
+        "sync",
+        "--frozen"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend: Install dependencies",
+      "type": "process",
+      "command": "corepack",
+      "args": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/ui"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend: Build",
+      "type": "process",
+      "command": "corepack",
+      "args": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/ui"
+      },
+      "dependsOn": "Frontend: Install dependencies",
+      "problemMatcher": []
+    },
+    {
+      "label": "Prepare Local App",
+      "type": "shell",
+      "command": "echo Local Python dependencies and frontend build are ready.",
+      "dependsOn": [
+        "Python: Sync dependencies",
+        "Frontend: Build"
+      ],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run Local App",
+      "type": "process",
+      "command": "uv",
+      "args": [
+        "run",
+        "python",
+        "app/main.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "HOST": "127.0.0.1",
+          "PORT": "8081",
+          "DOWNLOAD_DIR": "${workspaceFolder}/downloads",
+          "TEMP_DIR": "${workspaceFolder}/downloads",
+          "STATE_DIR": "${workspaceFolder}/downloads/.metube",
+          "LOGLEVEL": "INFO"
+        }
+      },
+      "dependsOn": "Prepare Local App",
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    }
+  ]
+}
