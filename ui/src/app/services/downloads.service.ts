@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, of, Subject } from 'rxjs';
+import { Observable, of, Subject, from } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { MeTubeSocket } from './metube-socket.service';
 import { Download, FormatCatalog, Status, State } from '../interfaces';
@@ -243,16 +243,160 @@ export class DownloadsService {
     );
   }
 
+  /**
+   * Resolve YouTube metadata and stream URLs from the visitor's browser network.
+   * This deliberately bypasses the Render /scan endpoint: YouTube was returning
+   * 429/403 to Render's datacenter IP. Public Invidious instances expose a
+   * browser-readable API; only their JSON API is used, never their media proxy.
+   */
   public scan(payload: Pick<AddDownloadPayload, 'url' | 'ytdlOptionsPresets' | 'ytdlOptionsOverrides' | 'videoPassword'>): Observable<ScanResult> {
-    const body: Record<string, unknown> = {
-      url: payload.url,
-      ytdl_options_presets: payload.ytdlOptionsPresets,
-      ytdl_options_overrides: payload.ytdlOptionsOverrides,
+    return from(this.scanYouTubeInBrowser(payload.url));
+  }
+
+  private async scanYouTubeInBrowser(rawUrl: string): Promise<ScanResult> {
+    const videoId = this.youtubeVideoId(rawUrl);
+    if (!videoId) {
+      return { status: 'error', msg: 'Enter a valid YouTube video URL.' };
+    }
+
+    // Rotate across independent public API instances. The browser connects to
+    // these endpoints directly; no request is routed through the Render app.
+    const instances = [
+      'https://inv.nadeko.net',
+      'https://inv.tux.pizza',
+      'https://invidious.nerdvpn.de',
+      'https://inv.perditum.com',
+    ];
+    const errors: string[] = [];
+    for (const instance of instances) {
+      try {
+        const response = await fetch(
+          `${instance}/api/v1/videos/${encodeURIComponent(videoId)}`,
+          { method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(9000) },
+        );
+        if (!response.ok) {
+          errors.push(`${new URL(instance).host}: HTTP ${response.status}`);
+          continue;
+        }
+        const data = await response.json() as Record<string, unknown>;
+        const result = this.normalizeInvidiousVideo(data);
+        if (result.status === 'ok') return result;
+        errors.push(`${new URL(instance).host}: ${result.msg || 'no usable streams'}`);
+      } catch (error) {
+        errors.push(`${new URL(instance).host}: ${error instanceof Error ? error.message : 'request failed'}`);
+      }
+    }
+    return {
+      status: 'error',
+      msg: 'Browser-side YouTube scan could not reach a working public metadata instance. Render was not used for scanning. ' + errors.slice(0, 2).join('; '),
     };
-    if (payload.videoPassword) body['video_password'] = payload.videoPassword;
-    return this.http.post<ScanResult>('scan', body).pipe(
-      catchError(this.handleHTTPError)
-    );
+  }
+
+  private youtubeVideoId(rawUrl: string): string | null {
+    try {
+      const url = new URL(rawUrl);
+      const host = url.hostname.toLowerCase().replace(/^www\./, '');
+      if (host === 'youtu.be') return url.pathname.split('/').filter(Boolean)[0] || null;
+      if (host !== 'youtube.com' && !host.endsWith('.youtube.com')) return null;
+      const fromQuery = url.searchParams.get('v');
+      if (fromQuery) return fromQuery;
+      const parts = url.pathname.split('/').filter(Boolean);
+      if (['shorts', 'embed', 'live', 'v'].includes(parts[0] || '')) return parts[1] || null;
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  private normalizeInvidiousVideo(data: Record<string, unknown>): ScanResult {
+    type RawFormat = Record<string, unknown>;
+    const adaptive = Array.isArray(data['adaptiveFormats']) ? data['adaptiveFormats'] as RawFormat[] : [];
+    const progressive = Array.isArray(data['formatStreams']) ? data['formatStreams'] as RawFormat[] : [];
+    const all = [...adaptive, ...progressive];
+
+    const toNumber = (value: unknown): number | null => {
+      const n = typeof value === 'number' ? value : Number(value);
+      return Number.isFinite(n) && n > 0 ? n : null;
+    };
+    const codecFrom = (type: unknown, kind: 'video' | 'audio'): string => {
+      const codecs = String(type || '').match(/codecs="([^"]+)"/i)?.[1] || '';
+      const match = codecs.split(',').map(v => v.trim()).find(v =>
+        kind === 'video' ? /^(avc|hev|hvc|vp0?9|av0?1)/i.test(v) : /^(mp4a|opus|vorbis|aac|flac)/i.test(v),
+      );
+      return match || 'unknown';
+    };
+    const parseFormat = (format: RawFormat): BrowserMediaFormat | null => {
+      const mediaUrl = typeof format['url'] === 'string' ? format['url'] : '';
+      if (!/^https?:\/\//i.test(mediaUrl)) return null;
+      const type = String(format['type'] || '');
+      const hasVideo = /video\//i.test(type) || !!format['qualityLabel'] || !!format['resolution'];
+      const hasAudio = /audio\//i.test(type) || /mp4a|opus|vorbis|aac/i.test(type);
+      const resolution = String(format['resolution'] || '');
+      const height = toNumber(format['height']) || toNumber(resolution.match(/x(\d+)/)?.[1])
+        || toNumber(String(format['qualityLabel'] || '').match(/(\d+)p/i)?.[1]);
+      const ext = String(format['container'] || type.match(/^\s*[^/]+\/([^;]+)/)?.[1] || 'mp4').toLowerCase();
+      const bitrate = toNumber(format['bitrate']);
+      const duration = toNumber(data['lengthSeconds']);
+      const size = toNumber(format['size']) || (bitrate && duration ? Math.round(bitrate * duration / 8) : null);
+      return {
+        format_id: String(format['itag'] || format['itagId'] || ''),
+        url: mediaUrl,
+        protocol: 'https',
+        ext,
+        height,
+        fps: toNumber(format['fps']),
+        vcodec: hasVideo ? codecFrom(type, 'video') : 'none',
+        acodec: hasAudio ? codecFrom(type, 'audio') : 'none',
+        filesize: size,
+        filesize_approx: size,
+      };
+    };
+
+    const parsed = all.map(parseFormat).filter((f): f is BrowserMediaFormat => !!f);
+    const video = parsed.filter(f => f.height && f.vcodec !== 'none');
+    const audio = parsed.filter(f => f.acodec !== 'none' && f.vcodec === 'none');
+    const supported = new Set([240, 360, 480, 720, 1080, 1440, 2160]);
+    const heights = [...new Set(video.map(f => Number(f.height)).filter(h => supported.has(h)))].sort((a, b) => b - a);
+    if (!heights.length) {
+      return { status: 'error', msg: 'The browser metadata source returned no supported direct video streams. Try another video.' };
+    }
+
+    const formats: ScanFormat[] = heights.map(height => {
+      const matching = video.filter(f => f.height === height);
+      const best = matching.sort((a, b) => (b.filesize || b.filesize_approx || 0) - (a.filesize || a.filesize_approx || 0))[0];
+      const separateAudio = best.acodec === 'none';
+      const audioTrack = audio.slice().sort((a, b) => (b.filesize || b.filesize_approx || 0) - (a.filesize || a.filesize_approx || 0))[0];
+      const vSize = best.filesize || best.filesize_approx || 0;
+      const aSize = separateAudio ? (audioTrack?.filesize || audioTrack?.filesize_approx || 0) : 0;
+      return {
+        height,
+        label: `${height}p`,
+        filesize: vSize && (!separateAudio || aSize) ? vSize + aSize : (vSize || null),
+        size_is_approximate: true,
+        video_ext: best.ext || null,
+        audio_ext: separateAudio ? (audioTrack?.ext || null) : best.ext || null,
+        requires_merge: separateAudio && !!audioTrack,
+        fps: best.fps || null,
+      };
+    });
+
+    const thumbnail = typeof data['videoThumbnails'] === 'object' && Array.isArray(data['videoThumbnails'])
+      ? (data['videoThumbnails'] as RawFormat[]).find(t => t['quality'] === 'maxres')?.['url']
+        || (data['videoThumbnails'] as RawFormat[]).at(-1)?.['url']
+      : data['thumbnailUrl'];
+
+    return {
+      status: 'ok',
+      title: String(data['title'] || 'YouTube video'),
+      duration: toNumber(data['lengthSeconds']),
+      thumbnail: typeof thumbnail === 'string' ? thumbnail : null,
+      formats,
+      browser_streams: {
+        video,
+        audio,
+        expires_at: null,
+      },
+    };
   }
 
   public browse(payload: BrowsePayload): Observable<BrowseResult> {
