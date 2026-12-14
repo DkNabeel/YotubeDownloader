@@ -415,6 +415,10 @@ class ObjectSerializer(json.JSONEncoder):
 
 serializer = ObjectSerializer()
 
+# Progress for direct browser video streams. Values represent bytes written to
+# the HTTP response (transferred by the server), not proof of bytes saved to disk.
+_STREAM_PROGRESS: dict[str, dict] = {}
+
 _STATE_DIR_REAL = os.path.realpath(config.STATE_DIR)
 
 
@@ -1160,6 +1164,7 @@ async def stream_scanned_video(request):
     if cached is None:
         raise web.HTTPGone(reason='Scan expired. Please scan the video again.')
     expires, url, presets, overrides, password, entry = cached
+    _STREAM_PROGRESS[token] = {'bytes_sent': 0, 'status': 'starting', 'updated_at': time.time()}
     if expires <= time.monotonic():
         raise web.HTTPGone(reason='Scan expired. Please scan the video again.')
 
@@ -1241,16 +1246,19 @@ async def stream_scanned_video(request):
         await response.prepare(request)
         await response.write(first_chunk)
         bytes_sent += len(first_chunk)
+        _STREAM_PROGRESS[token].update(bytes_sent=bytes_sent, status='downloading', updated_at=time.time())
         while True:
             chunk = await process.stdout.read(256 * 1024)
             if not chunk:
                 break
             bytes_sent += len(chunk)
             await response.write(chunk)
+            _STREAM_PROGRESS[token].update(bytes_sent=bytes_sent, updated_at=time.time())
 
         return_code = await process.wait()
         await stderr_task
         if return_code:
+            _STREAM_PROGRESS[token].update(status='failed', updated_at=time.time())
             log.error(
                 'Direct stream worker exited with code %s after sending %s bytes',
                 return_code, bytes_sent,
@@ -1266,7 +1274,22 @@ async def stream_scanned_video(request):
             await process.wait()
 
     await response.write_eof()
+    _STREAM_PROGRESS[token].update(status='completed', bytes_sent=bytes_sent, updated_at=time.time())
     return response
+
+
+@routes.get(config.URL_PREFIX + 'stream-progress/{scan_token}')
+async def stream_progress(request):
+    """Return byte counts for a direct video stream without storing media."""
+    token = request.match_info['scan_token']
+    progress = _STREAM_PROGRESS.get(token)
+    if progress is None:
+        raise web.HTTPNotFound(reason='No active stream progress was found')
+    # Retain completed/failed status briefly so the browser can display the result.
+    if time.time() - progress.get('updated_at', 0) > 900:
+        _STREAM_PROGRESS.pop(token, None)
+        raise web.HTTPGone(reason='Stream progress expired')
+    return web.json_response(progress, headers={'Cache-Control': 'no-store'})
 
 
 @routes.get(config.URL_PREFIX + 'formats')

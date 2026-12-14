@@ -194,6 +194,36 @@
         </div>
       </div>
 
+      @if (streamDownload; as stream) {
+        <div class="alert alert-primary stream-download-status mb-3" role="status" aria-live="polite">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            @if (stream.status === 'completed') {
+              <fa-icon [icon]="faCheckCircle" />
+              <strong>Video transfer finished</strong>
+            } @else if (stream.status === 'failed') {
+              <fa-icon [icon]="faTimesCircle" />
+              <strong>Video transfer stopped</strong>
+            } @else {
+              <span class="spinner-border spinner-border-sm" role="status"></span>
+              <strong>Your video is being sent to the browser</strong>
+            }
+          </div>
+          <div class="small mb-2">
+            {{ formatStreamBytes(stream.bytesSent) }} transferred
+            @if (stream.estimatedBytes && stream.estimatedBytes > 0) {
+              / approximately {{ formatStreamBytes(stream.estimatedBytes) }}
+            }
+            · Check your browser's Downloads for the file.
+          </div>
+          <ngb-progressbar height="0.65rem" [animated]="stream.status === 'starting' || stream.status === 'downloading'"
+            [striped]="stream.status === 'starting' || stream.status === 'downloading'"
+            [value]="stream.status === 'completed' ? 100 : (stream.estimatedBytes ? (stream.bytesSent / stream.estimatedBytes * 100 > 99 ? 99 : stream.bytesSent / stream.estimatedBytes * 100) : 100)" />
+          <div class="small text-body-secondary mt-2">
+            Transfer size is measured live. The total is an estimate from the video scan, not an exact file size.
+          </div>
+        </div>
+      }
+
       @if (scanResult?.formats?.length && scannedUrl === (addUrl ?? '').trim()) {
         <div class="alert alert-info d-flex flex-column flex-md-row align-items-md-center gap-2 mb-3" role="status">
           @if (scanResult.thumbnail) {
