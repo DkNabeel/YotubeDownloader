@@ -1236,6 +1236,7 @@ async def stream_scanned_video(request):
             detail = stderr_messages[-1] if stderr_messages else (
                 f'yt-dlp exited with code {return_code} without producing media'
             )
+            _STREAM_PROGRESS[token].update(status='failed', updated_at=time.time())
             log.error('Direct stream failed before media output: %s', detail)
             return web.Response(
                 status=502,
