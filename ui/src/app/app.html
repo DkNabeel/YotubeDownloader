@@ -194,6 +194,13 @@
         </div>
       </div>
 
+      @if (downloadStarting) {
+        <div class="alert alert-info d-flex align-items-center gap-2 py-2 mb-3" role="status" aria-live="polite">
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          <span><strong>Preparing your download…</strong> Please keep this page open. Your browser download will start shortly.</span>
+        </div>
+      }
+
       @if (scanResult?.formats?.length && scannedUrl === (addUrl ?? '').trim()) {
         <div class="alert alert-info d-flex flex-column flex-md-row align-items-md-center gap-2 mb-3" role="status">
           @if (scanResult.thumbnail) {
