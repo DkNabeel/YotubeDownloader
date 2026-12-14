@@ -1152,6 +1152,76 @@ async def scan(request):
     return web.Response(text=serializer.encode(result), content_type='application/json')
 
 
+@routes.get(config.URL_PREFIX + 'stream/{scan_token}')
+async def stream_scanned_video(request):
+    """Stream a scanned video directly to the browser without saving the media on this server."""
+    token = request.match_info['scan_token']
+    cached = dqueue._scan_cache.pop(token, None)
+    if cached is None:
+        raise web.HTTPGone(reason='Scan expired. Please scan the video again.')
+    expires, url, presets, overrides, password, entry = cached
+    if expires <= time.monotonic():
+        raise web.HTTPGone(reason='Scan expired. Please scan the video again.')
+    height_value = request.query.get('height', 'best')
+    formats = entry.get('formats') or []
+    if height_value == 'best':
+        selected_height = max((int(f.get('height') or 0) for f in formats if f.get('vcodec') not in (None, 'none')), default=0)
+    else:
+        try:
+            selected_height = int(height_value)
+        except (TypeError, ValueError):
+            raise web.HTTPBadRequest(reason='Invalid video quality')
+    if selected_height <= 0 or selected_height > 4320:
+        raise web.HTTPBadRequest(reason='No matching video quality was found')
+    title = str(entry.get('title') or 'video')
+    safe_title = re.sub(r'[\\\\/:*?"<>|\\x00-\\x1f]+', '_', title).strip(' .') or 'video'
+    # yt-dlp + FFmpeg writes the muxed stream to stdout. The subprocess keeps
+    # stdout exclusively for media bytes; diagnostics stay on stderr.
+    selector = f"bv*[height<={selected_height}]+ba/b[height<={selected_height}]"
+    if height_value == 'best':
+        selector = 'bv*+ba/b'
+    worker = (
+        "import sys; from url_guard import install_socket_guard; "
+        f"install_socket_guard({bool(config.ALLOW_PRIVATE_ADDRESSES)!r}); "
+        "from yt_dlp import YoutubeDL; "
+        f"opts={{'format': {selector!r}, 'outtmpl': '-', 'quiet': True, 'no_warnings': True, "
+        "'external_downloader': {'default': 'ffmpeg'}, 'merge_output_format': 'matroska'}}; "
+        f"YoutubeDL(opts).download([{url!r}])"
+    )
+    process = await asyncio.create_subprocess_exec(
+        sys.executable, '-c', worker,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    response = web.StreamResponse(status=200, headers={
+        'Content-Type': 'video/x-matroska',
+        'Content-Disposition': f'attachment; filename="{safe_title}.mkv"; filename*=UTF-8\'\'{quote(safe_title)}.mkv',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+    })
+    await response.prepare(request)
+    try:
+        while True:
+            chunk = await process.stdout.read(256 * 1024)
+            if not chunk:
+                break
+            await response.write(chunk)
+        return_code = await process.wait()
+        if return_code:
+            log.error('Direct stream worker exited with code %s', return_code)
+    except (ConnectionResetError, asyncio.CancelledError):
+        if process.returncode is None:
+            process.kill()
+        await process.wait()
+        raise
+    finally:
+        if process.returncode is None:
+            process.kill()
+            await process.wait()
+    await response.write_eof()
+    return response
+
+
 @routes.get(config.URL_PREFIX + 'formats')
 async def formats(request):
     """The download options /add accepts, with labels; see format_catalog."""

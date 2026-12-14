@@ -833,6 +833,25 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
       return;
     }
 
+    // Video downloads are streamed by the server straight into the browser's
+    // native download manager. No completed media file is written server-side.
+    if (this.downloadType === 'video' && payload.scanToken) {
+      const height = this.quality === 'best' ? 'best' : this.quality;
+      const anchor = document.createElement('a');
+      anchor.href = 'stream/' + encodeURIComponent(payload.scanToken) + '?height=' + encodeURIComponent(height);
+      anchor.style.display = 'none';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      this.addUrl = '';
+      this.videoPassword = '';
+      this.scanResult = null;
+      this.scannedUrl = '';
+      this.qualities = [];
+      this.cdr.markForCheck();
+      return;
+    }
+
     this.addInProgress = true;
     this.cancelRequested = false;
     this.addRequestSub?.unsubscribe();
