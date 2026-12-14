@@ -1154,7 +1154,7 @@ async def scan(request):
 
 @routes.get(config.URL_PREFIX + 'stream/{scan_token}')
 async def stream_scanned_video(request):
-    """Stream a scanned video directly to the browser without saving the media on this server."""
+    """Stream a scanned video to the browser using yt-dlp's documented stdout mode."""
     token = request.match_info['scan_token']
     cached = dqueue._scan_cache.pop(token, None)
     if cached is None:
@@ -1162,51 +1162,52 @@ async def stream_scanned_video(request):
     expires, url, presets, overrides, password, entry = cached
     if expires <= time.monotonic():
         raise web.HTTPGone(reason='Scan expired. Please scan the video again.')
+
     height_value = request.query.get('height', 'best')
     formats = entry.get('formats') or []
+    available_heights = {
+        int(f['height'])
+        for f in formats
+        if str(f.get('height', '')).isdigit()
+        and f.get('vcodec') not in (None, 'none')
+    }
     if height_value == 'best':
-        selected_height = max((int(f.get('height') or 0) for f in formats if f.get('vcodec') not in (None, 'none')), default=0)
+        selected_height = max(available_heights, default=0)
+        selector = 'bv*+ba/b'
     else:
         try:
             selected_height = int(height_value)
         except (TypeError, ValueError):
             raise web.HTTPBadRequest(reason='Invalid video quality')
-    if selected_height <= 0 or selected_height > 4320:
+        if selected_height not in available_heights:
+            raise web.HTTPBadRequest(reason='The selected quality was not present in the scan')
+        selector = f'bv*[height<={selected_height}]+ba/b[height<={selected_height}]'
+
+    if selected_height <= 0:
         raise web.HTTPBadRequest(reason='No matching video quality was found')
+
     title = str(entry.get('title') or 'video')
     safe_title = re.sub(r'[\\\\/:*?"<>|\\x00-\\x1f]+', '_', title).strip(' .') or 'video'
-    # yt-dlp + FFmpeg writes the muxed stream to stdout. The subprocess keeps
-    # stdout exclusively for media bytes; diagnostics stay on stderr.
-    selector = f"bv*[height<={selected_height}]+ba/b[height<={selected_height}]"
-    if height_value == 'best':
-        selector = 'bv*+ba/b'
-    # The worker runs from the repository root, so explicitly add app/ to sys.path.
-    app_module_dir = str(Path(__file__).resolve().parent)
-    worker = (
-        "import sys; "
-        f"sys.path.insert(0, {app_module_dir!r}); "
-        "from url_guard import install_socket_guard; "
-        f"install_socket_guard({bool(config.ALLOW_PRIVATE_ADDRESSES)!r}); "
-        "from yt_dlp import YoutubeDL; "
-        f"opts={{'format': {selector!r}, 'outtmpl': '-', 'quiet': True, 'no_warnings': True, "
-        "'external_downloader': {'default': 'ffmpeg'}, 'merge_output_format': 'matroska'}; "
-        f"YoutubeDL(opts).download([{url!r}])"
-    )
+    worker_path = Path(__file__).resolve().with_name('stream_worker.py')
     process = await asyncio.create_subprocess_exec(
-        sys.executable, '-c', worker,
+        sys.executable,
+        str(worker_path),
+        '1' if config.ALLOW_PRIVATE_ADDRESSES else '0',
+        selector,
+        url,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
     )
+
     response = web.StreamResponse(status=200, headers={
         'Content-Type': 'video/x-matroska',
         'Content-Disposition': f'attachment; filename="{safe_title}.mkv"; filename*=UTF-8\'\'{quote(safe_title)}.mkv',
         'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff',
+        'X-Accel-Buffering': 'no',
     })
 
     async def drain_stderr():
-        # Always drain diagnostics while streaming; otherwise a noisy extractor
-        # can fill the OS pipe and stall the media stream.
         messages = []
         while True:
             line = await process.stderr.readline()
@@ -1215,23 +1216,22 @@ async def stream_scanned_video(request):
             message = line.decode('utf-8', errors='replace').rstrip()
             if message:
                 messages.append(message)
-                log.error('Direct stream worker: %s', message)
+                log.error('yt-dlp stream worker: %s', message)
         return messages
 
     stderr_task = asyncio.create_task(drain_stderr())
     bytes_sent = 0
     try:
-        # Do not send attachment headers until yt-dlp has produced real media.
-        # Otherwise an immediate worker failure leaves the browser with a 0 KB
-        # file that looks like a successful download.
+        # Wait for real media bytes before sending attachment headers. A failed
+        # yt-dlp process must never create a misleading 0 KB download.
         first_chunk = await process.stdout.read(256 * 1024)
         if not first_chunk:
             return_code = await process.wait()
             stderr_messages = await stderr_task
             detail = stderr_messages[-1] if stderr_messages else (
-                f'yt-dlp stream worker exited with code {return_code} without media output'
+                f'yt-dlp exited with code {return_code} without producing media'
             )
-            log.error('Direct stream failed before sending media: %s', detail)
+            log.error('Direct stream failed before media output: %s', detail)
             return web.Response(
                 status=502,
                 text=f'Video stream could not be started: {detail}',
@@ -1247,6 +1247,7 @@ async def stream_scanned_video(request):
                 break
             bytes_sent += len(chunk)
             await response.write(chunk)
+
         return_code = await process.wait()
         await stderr_task
         if return_code:
@@ -1263,6 +1264,7 @@ async def stream_scanned_video(request):
         if process.returncode is None:
             process.kill()
             await process.wait()
+
     await response.write_eof()
     return response
 
