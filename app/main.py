@@ -1198,7 +1198,7 @@ async def stream_scanned_video(request):
 
     title = str(entry.get('title') or 'video')
     safe_title = re.sub(r'[\\\\/:*?"<>|\\x00-\\x1f]+', '_', title).strip(' .') or 'video'
-    worker_path = Path(__file__).resolve().with_name('stream_worker.py')
+    worker_path = Path(__file__).resolve().parent.parent / 'stream_worker.py'
     process = await asyncio.create_subprocess_exec(
         sys.executable,
         str(worker_path),
