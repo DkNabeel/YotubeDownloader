@@ -6,6 +6,11 @@ import sys
 import asyncio
 from datetime import datetime, timedelta
 from pathlib import Path
+
+# Allow running this file directly from app/ while shared modules live in the repo root.
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 from aiohttp import web
 from aiohttp.web import GracefulExit
 from aiohttp.log import access_logger
