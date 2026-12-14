@@ -73,7 +73,7 @@ class Config:
     _DEFAULTS = {
         'DOWNLOAD_DIR': '.',
         'AUDIO_DOWNLOAD_DIR': '%%DOWNLOAD_DIR',
-        'TEMP_DIR': '%%DOWNLOAD_DIR',
+        'TEMP_DIR': 'cache',
         'DOWNLOAD_DIRS_INDEXABLE': 'false',
         'CUSTOM_DIRS': 'true',
         'CREATE_CUSTOM_DIRS': 'true',
@@ -169,6 +169,16 @@ class Config:
             val = getattr(self, attr)
             if isinstance(val, str) and len(val) > 1 and val.endswith('/'):
                 setattr(self, attr, val.rstrip('/') or '/')
+
+        # Keep yt-dlp's intermediate files in one dedicated directory. This is
+        # separate from DOWNLOAD_DIR: yt-dlp uses TEMP_DIR for fragments and
+        # intermediate merge files, then moves the finished output to DOWNLOAD_DIR.
+        # Creating it here also makes a clean local checkout work without manual setup.
+        try:
+            Path(self.TEMP_DIR).mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            log.error('Could not create TEMP_DIR "%s": %s', self.TEMP_DIR, exc)
+            sys.exit(1)
 
         # A blank PUBLIC_HOST_AUDIO_URL (e.g. set empty in a compose file) bypasses the
         # default via os.environ.get, which would leave audio links root-relative and 404.

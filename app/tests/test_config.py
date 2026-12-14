@@ -95,6 +95,14 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(c.PUBLIC_HOST_URL, "https://ytdl.example.com/")
         self.assertEqual(c.PUBLIC_HOST_AUDIO_URL, "https://audio.example.com/")
 
+    def test_default_temp_dir_is_dedicated_cache_folder(self):
+        with tempfile.TemporaryDirectory() as temp_root:
+            cache_dir = os.path.join(temp_root, "cache")
+            with patch.dict(os.environ, _base_env(TEMP_DIR=cache_dir), clear=False):
+                c = Config()
+            self.assertEqual(c.TEMP_DIR, cache_dir)
+            self.assertTrue(os.path.isdir(cache_dir))
+
     def test_download_dirs_lose_trailing_slash(self):
         # get_custom_dirs strips the base path as a prefix from each subdirectory,
         # and the base directory's own path has no trailing slash -- so a trailing
