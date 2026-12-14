@@ -146,8 +146,6 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   completedDownloads = 0;
   failedDownloads = 0;
   totalSpeed = 0;
-  streamDownload: { token: string; bytesSent: number; estimatedBytes: number | null; status: 'starting' | 'downloading' | 'completed' | 'failed' } | null = null;
-  private streamProgressTimer?: ReturnType<typeof setInterval>;
 
 
   faTrashAlt = faTrashAlt;
@@ -247,7 +245,6 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    if (this.streamProgressTimer) clearInterval(this.streamProgressTimer);
     this.addRequestSub?.unsubscribe();
     this.colorSchemeMediaQuery.removeEventListener('change', this.onColorSchemeChanged);
   }
@@ -847,18 +844,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
       anchor.click();
       anchor.remove();
 
-      // Keep the scanned URL/details visible and show live transfer information.
-      // The byte count is measured by the server as it writes the response; the
-      // total comes from yt-dlp's scan metadata and is explicitly approximate.
-      this.streamDownload = {
-        token: payload.scanToken,
-        bytesSent: 0,
-        estimatedBytes: this.selectedScanFormat()?.filesize ?? null,
-        status: 'starting',
-      };
-      this.startStreamProgressPolling(payload.scanToken);
       this.videoPassword = '';
-      this.cdr.markForCheck();
       return;
     }
 
@@ -881,38 +867,6 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
       }
       this.resetAddState();
     });
-  }
-
-  private startStreamProgressPolling(token: string) {
-    if (this.streamProgressTimer) clearInterval(this.streamProgressTimer);
-    const poll = () => this.http.get<{ bytes_sent: number; status: 'starting' | 'downloading' | 'completed' | 'failed' }>(
-      'stream-progress/' + encodeURIComponent(token),
-    ).subscribe({
-      next: (progress) => {
-        if (this.streamDownload?.token !== token) return;
-        this.streamDownload.bytesSent = progress.bytes_sent;
-        this.streamDownload.status = progress.status;
-        this.cdr.markForCheck();
-        if (progress.status === 'completed' || progress.status === 'failed') {
-          if (this.streamProgressTimer) clearInterval(this.streamProgressTimer);
-          this.streamProgressTimer = undefined;
-        }
-      },
-      error: () => {
-        // A short-lived progress record may expire after the stream has ended.
-        if (this.streamDownload?.token === token && this.streamDownload.status !== 'completed') {
-          if (this.streamProgressTimer) clearInterval(this.streamProgressTimer);
-          this.streamProgressTimer = undefined;
-        }
-      },
-    });
-    poll();
-    this.streamProgressTimer = setInterval(poll, 1000);
-  }
-
-  formatStreamBytes(bytes: number): string {
-    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
-    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
   }
 
   // Settings checks shared by every path that queues downloads from the form.
