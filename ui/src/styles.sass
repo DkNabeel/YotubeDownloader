@@ -1174,3 +1174,236 @@ app-completed-section
 @media (prefers-reduced-motion: reduce)
     .dk-glass-tile, .dk-hero, .dk-download-panel
         transition: none !important
+
+/* DK glass precision pass — clear transparent surfaces, compact composition */
+.navbar.dk-topbar
+    min-height: 58px
+    padding: 7px max(18px, calc((100vw - 1240px) / 2))
+    background: transparent !important
+    border: 0
+    box-shadow: none
+    backdrop-filter: none !important
+    -webkit-backdrop-filter: none !important
+.dk-brand
+    padding: 0
+.dk-brand-capsule
+    position: relative
+    display: inline-flex
+    align-items: center
+    gap: 10px
+    min-height: 48px
+    padding: 5px 15px 5px 6px
+    overflow: hidden
+    border: 1px solid rgba(255,255,255,.82)
+    border-radius: 16px
+    color: #fff
+    background: linear-gradient(120deg, rgba(242,250,255,.28), rgba(216,238,255,.12))
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.72), 0 5px 20px rgba(0,25,40,.12)
+    backdrop-filter: none !important
+    -webkit-backdrop-filter: none !important
+    transition: border-color .15s linear, box-shadow .15s linear
+.dk-brand-capsule:after
+    content: ""
+    position: absolute
+    inset: -1px
+    border-radius: inherit
+    pointer-events: none
+    background: conic-gradient(from var(--edge-angle, 0deg), transparent 0deg 285deg, rgba(255,255,255,.95) 310deg, rgba(189,232,255,.95) 326deg, transparent 350deg 360deg)
+    opacity: .8
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)
+    mask-composite: exclude
+    padding: 1px
+.dk-brand-mark
+    width: 36px
+    height: 36px
+    display: grid
+    place-items: center
+    flex: 0 0 36px
+    border-radius: 50%
+    font-size: 14px
+    animation: dk-bubble-float 4.8s ease-in-out infinite
+    will-change: transform
+.dk-brand-capsule:hover .dk-brand-mark
+    animation-duration: 1.8s
+    transform: translateY(-2px) scale(1.08)
+.dk-brand-light
+    color: rgba(255,255,255,.86)
+.dk-shell
+    max-width: 1240px
+    padding-top: 10px
+    padding-bottom: 16px
+.dk-hero, .dk-download-panel, app-completed-section
+    position: relative
+    isolation: isolate
+    overflow: hidden
+    border: 1px solid rgba(255,255,255,.76)
+    background: linear-gradient(125deg, rgba(247,252,255,.24), rgba(224,243,251,.12) 48%, rgba(255,255,255,.18))
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.82), inset 0 -1px 0 rgba(255,255,255,.34), 0 12px 36px rgba(0,20,34,.12)
+    backdrop-filter: none !important
+    -webkit-backdrop-filter: none !important
+    transition: border-color .12s linear, box-shadow .12s linear
+.dk-hero:before, .dk-download-panel:before, app-completed-section:before
+    content: ""
+    position: absolute
+    inset: 0
+    z-index: 3
+    padding: 1px
+    border-radius: inherit
+    pointer-events: none
+    background: conic-gradient(from var(--edge-angle, 0deg), transparent 0deg 275deg, rgba(255,255,255,.96) 300deg, rgba(176,231,255,.95) 318deg, rgba(255,255,255,.8) 330deg, transparent 350deg 360deg)
+    opacity: .95
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)
+    mask-composite: exclude
+.dk-hero:after, .dk-download-panel:after, app-completed-section:after
+    content: ""
+    position: absolute
+    inset: 1px
+    z-index: -1
+    border-radius: inherit
+    pointer-events: none
+    background: radial-gradient(220px circle at var(--edge-x, 50%) var(--edge-y, 50%), rgba(255,255,255,.16), transparent 72%)
+.dk-hero
+    display: grid
+    grid-template-columns: 1fr .95fr
+    align-items: center
+    min-height: 330px
+    padding: 30px clamp(28px, 4vw, 52px)
+    border-radius: 27px
+    background: linear-gradient(115deg, rgba(239,249,255,.24), rgba(207,234,246,.12) 56%, rgba(255,255,255,.17))
+.dk-hero-copy
+    max-width: 580px
+.dk-hero h1
+    margin: 14px 0 10px
+    font-size: clamp(3.25rem, 5.7vw, 5.15rem)
+    line-height: .96
+    color: #fff
+    text-shadow: 0 2px 12px rgba(0,30,45,.25)
+.dk-hero-subtitle, .dk-type-prefix, .dk-type-words, .dk-eyebrow, .dk-hero-index
+    color: #fff
+    text-shadow: 0 1px 6px rgba(0,25,40,.25)
+.dk-hero-art
+    display: block
+    min-height: 255px
+.dk-glass-tile
+    border: 1px solid rgba(255,255,255,.84)
+    background: linear-gradient(145deg, rgba(249,253,255,.30), rgba(221,241,249,.14) 58%, rgba(255,255,255,.22))
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.82), 0 10px 28px rgba(0,22,38,.12)
+    backdrop-filter: none !important
+    -webkit-backdrop-filter: none !important
+    transition: transform .42s cubic-bezier(.2,.8,.2,1), border-color .15s linear
+.dk-tile-kicker, .dk-tile-caption
+    color: #fff
+    text-shadow: 0 1px 5px rgba(0,25,40,.28)
+.dk-download-panel
+    width: min(74%, 900px)
+    margin: 16px auto 0
+    padding: 13px 17px 15px
+    border-radius: 21px
+.dk-download-panel:after
+    display: none
+.dk-section-heading
+    margin: 0 0 8px
+.dk-section-heading h2
+    margin: 2px 0 0
+    font-size: clamp(1.35rem, 2vw, 1.7rem)
+.dk-section-note
+    display: none
+.dk-download-panel form
+    position: relative
+    z-index: 1
+.dk-shell .add-url-box
+    margin: 0
+    padding: 0
+    border: 0
+    background: transparent
+    box-shadow: none
+    backdrop-filter: none !important
+    -webkit-backdrop-filter: none !important
+.dk-shell .add-url-box:before, .dk-shell .add-url-box:after
+    display: none
+.dk-url-row
+    margin-bottom: 8px !important
+    padding: 8px
+    border: 1px solid rgba(255,255,255,.78)
+    border-radius: 14px
+    background: rgba(231,246,252,.17)
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55)
+.dk-options-row
+    margin: 0 !important
+    padding: 8px
+    border: 1px solid rgba(255,255,255,.7)
+    border-radius: 14px
+    background: rgba(231,246,252,.14)
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.48)
+.dk-shell .form-control, .dk-shell .form-select, .dk-shell .input-group-text, .dk-shell .ng-select-container
+    min-height: 40px
+    color: #fff !important
+    background: rgba(238,248,253,.16) !important
+    border-color: rgba(255,255,255,.65) !important
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.28)
+    backdrop-filter: none !important
+    -webkit-backdrop-filter: none !important
+.dk-shell .form-control::placeholder
+    color: rgba(255,255,255,.92)
+.dk-shell .input-group-text
+    color: #fff !important
+.dk-shell .form-select option
+    color: #173040
+    background: #f4fbff
+.dk-shell .btn-primary
+    min-height: 40px
+    color: #fff
+    border: 1px solid rgba(255,255,255,.9)
+    background: linear-gradient(135deg, rgba(222,210,255,.96), rgba(174,157,241,.94))
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 4px 14px rgba(102,88,160,.15)
+.dk-shell .alert-info
+    color: #fff
+    background: rgba(220,244,251,.18)
+    border: 1px solid rgba(255,255,255,.7)
+app-completed-section
+    display: block
+    margin: 28px 0 18px
+    padding: 14px 18px
+    border-radius: 22px
+    background: rgba(226,244,251,.16)
+    color: #fff
+    backdrop-filter: none !important
+    -webkit-backdrop-filter: none !important
+app-completed-section .metube-section-header
+    border-bottom: 1px solid rgba(255,255,255,.5)
+app-completed-section .metube-section-toggle
+    color: #fff
+app-completed-section .table
+    color: #fff
+    --bs-table-color: #fff
+    --bs-table-bg: transparent
+    --bs-table-border-color: rgba(255,255,255,.32)
+@keyframes dk-bubble-float
+    0%, 100%
+        transform: translateY(0) rotate(-4deg)
+    50%
+        transform: translateY(-4px) rotate(4deg)
+@media (max-width: 767.98px)
+    .navbar.dk-topbar
+        min-height: 54px
+        padding: 5px 12px
+    .dk-shell
+        padding-top: 8px
+    .dk-hero
+        grid-template-columns: 1fr
+        min-height: 0
+        padding: 24px 20px 30px
+    .dk-hero-art
+        min-height: 205px
+    .dk-download-panel
+        width: 100%
+        margin-top: 12px
+        padding: 12px
+    .dk-url-row, .dk-options-row
+        padding: 7px
+    app-completed-section
+        margin-top: 22px
+        padding: 12px
+@media (prefers-reduced-motion: reduce)
+    .dk-brand-mark
+        animation: none !important
