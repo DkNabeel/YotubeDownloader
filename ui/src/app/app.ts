@@ -170,12 +170,20 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     if (!panel) return;
     const rect = panel.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-    const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-    const angle = Math.atan2(y - .5, x - .5) * 180 / Math.PI + 90;
+
+    // Find the nearest point on the rectangle perimeter. The specular rim
+    // follows this point instead of painting a glow in the middle of the card.
+    const x = Math.max(0, Math.min(rect.width, event.clientX - rect.left));
+    const y = Math.max(0, Math.min(rect.height, event.clientY - rect.top));
+    const distances = [
+      { d: y, px: x, py: 0 },
+      { d: rect.width - x, px: rect.width, py: y },
+      { d: rect.height - y, px: x, py: rect.height },
+      { d: x, px: 0, py: y },
+    ];
+    const nearest = distances.reduce((a, b) => a.d < b.d ? a : b);
+    const angle = Math.atan2(nearest.py - rect.height / 2, nearest.px - rect.width / 2) * 180 / Math.PI + 90;
     panel.style.setProperty('--edge-angle', angle.toFixed(1) + 'deg');
-    panel.style.setProperty('--edge-x', (x * 100).toFixed(1) + '%');
-    panel.style.setProperty('--edge-y', (y * 100).toFixed(1) + '%');
   }
 
   constructor() {
