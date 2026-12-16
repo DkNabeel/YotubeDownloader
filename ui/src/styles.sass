@@ -1750,3 +1750,13 @@ app-completed-section .table thead
     color: rgba(255,255,255,.92)
 .dk-download-panel .dk-advanced-label
     color: rgba(255,255,255,.68)
+
+.dk-filter-defs
+    position: absolute
+    width: 0
+    height: 0
+    overflow: hidden
+    pointer-events: none
+
+.dk-hero:before, .dk-download-panel:before, app-completed-section:before, .dk-brand-capsule:before
+    filter: url(#dk-edge-wave) drop-shadow(0 0 3px rgba(220,247,255,.78))
