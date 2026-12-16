@@ -1,6 +1,6 @@
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, afterNextRender, viewChild, viewChildren, inject, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, HostListener, afterNextRender, viewChild, viewChildren, inject, OnDestroy, OnInit } from '@angular/core';
 import { Observable, OperatorFunction, Subject, Subscription, from, map, merge, debounceTime, distinctUntilChanged, filter, finalize, mergeMap, tap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -31,7 +31,6 @@ import {
   ToastContainerComponent,
   PlaylistBrowserComponent,
   BatchImportComponent,
-  DownloadingSectionComponent,
   CompletedSectionComponent,
 } from './components/';
 
@@ -47,7 +46,6 @@ import {
         NgSelectModule,
         SpeedPipe,
         ToastContainerComponent,
-        DownloadingSectionComponent,
         CompletedSectionComponent,
   ],
   templateUrl: './app.html',
@@ -164,6 +162,29 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   faChevronRight = faChevronRight;
   faChevronDown = faChevronDown;
   faUpload = faUpload;
+  @HostListener('document:pointermove', ['$event'])
+  onGlassPointerMove(event: PointerEvent): void {
+    if (event.pointerType === 'touch') return;
+    const target = event.target as HTMLElement | null;
+    const panel = target?.closest<HTMLElement>('.dk-hero, .add-url-box, app-completed-section');
+    if (!panel) return;
+    const rect = panel.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+    panel.style.setProperty('--glass-x', x + '%');
+    panel.style.setProperty('--glass-y', y + '%');
+  }
+
+  @HostListener('document:pointerout', ['$event'])
+  onGlassPointerOut(event: PointerEvent): void {
+    const target = event.target as HTMLElement | null;
+    const panel = target?.closest<HTMLElement>('.dk-hero, .add-url-box, app-completed-section');
+    if (panel && !panel.contains(event.relatedTarget as Node | null)) {
+      panel.style.setProperty('--glass-x', '50%');
+      panel.style.setProperty('--glass-y', '50%');
+    }
+  }
+
   constructor() {
     // The page opens ready for a pasted URL. This waits for the first render
     // to finish: moving focus inside change detection confuses its bookkeeping.
