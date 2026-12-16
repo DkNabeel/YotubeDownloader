@@ -166,23 +166,16 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   onGlassPointerMove(event: PointerEvent): void {
     if (event.pointerType === 'touch') return;
     const target = event.target as HTMLElement | null;
-    const panel = target?.closest<HTMLElement>('.dk-hero, .dk-download-panel, app-completed-section');
+    const panel = target?.closest<HTMLElement>('.dk-hero, .dk-download-panel, app-completed-section, .dk-brand-capsule');
     if (!panel) return;
     const rect = panel.getBoundingClientRect();
-    const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
-    const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
-    panel.style.setProperty('--glass-x', x + '%');
-    panel.style.setProperty('--glass-y', y + '%');
-  }
-
-  @HostListener('document:pointerout', ['$event'])
-  onGlassPointerOut(event: PointerEvent): void {
-    const target = event.target as HTMLElement | null;
-    const panel = target?.closest<HTMLElement>('.dk-hero, .dk-download-panel, app-completed-section');
-    if (panel && !panel.contains(event.relatedTarget as Node | null)) {
-      panel.style.setProperty('--glass-x', '50%');
-      panel.style.setProperty('--glass-y', '50%');
-    }
+    if (!rect.width || !rect.height) return;
+    const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+    const angle = Math.atan2(y - .5, x - .5) * 180 / Math.PI + 90;
+    panel.style.setProperty('--edge-angle', angle.toFixed(1) + 'deg');
+    panel.style.setProperty('--edge-x', (x * 100).toFixed(1) + '%');
+    panel.style.setProperty('--edge-y', (y * 100).toFixed(1) + '%');
   }
 
   constructor() {
