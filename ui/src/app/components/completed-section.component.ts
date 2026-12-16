@@ -78,6 +78,10 @@ export class CompletedSectionComponent {
   // the user is looking at rather than the map's insertion order.
   cachedSortedDoneIds: string[] = [];
   lastCopiedErrorId: string | null = null;
+  // Only show downloads completed after the initial server snapshot in this browser session.
+  private initialSnapshotCaptured = false;
+  private readonly persistedDoneIds = new Set<string>();
+  private readonly sessionDoneIds = new Set<string>();
   readonly masterCheckbox = viewChild<SelectAllCheckboxComponent>('doneMasterCheckboxRef');
 
   readonly faCheckCircle = faCheckCircle;
@@ -96,6 +100,14 @@ export class CompletedSectionComponent {
   constructor() {
     this.refresh();
     this.downloads.doneChanged.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      if (!this.initialSnapshotCaptured && !this.downloads.loading) {
+        this.downloads.done.forEach((_download, key) => this.persistedDoneIds.add(key));
+        this.initialSnapshotCaptured = true;
+      } else if (this.initialSnapshotCaptured) {
+        this.downloads.done.forEach((_download, key) => {
+          if (!this.persistedDoneIds.has(key)) this.sessionDoneIds.add(key);
+        });
+      }
       this.refresh();
       // Undefined until the view exists; the first render reads the list itself.
       this.masterCheckbox()?.selectionChanged();
@@ -111,7 +123,8 @@ export class CompletedSectionComponent {
     this.rebuildSortedDone();
     let completed = false;
     let failed = false;
-    this.downloads.done.forEach((download) => {
+    this.downloads.done.forEach((download, key) => {
+      if (!this.sessionDoneIds.has(key)) return;
       completed ||= download.status === 'finished';
       failed ||= download.status === 'error';
     });
@@ -218,7 +231,7 @@ export class CompletedSectionComponent {
 
   async clearCompletedDownloads() {
     const ids: string[] = [];
-    this.downloads.done.forEach((dl, key) => { if (dl.status === 'finished') ids.push(key); });
+    this.downloads.done.forEach((dl, key) => { if (this.sessionDoneIds.has(key) && dl.status === 'finished') ids.push(key); });
     await this.removeDownloads(ids, 'Clear completed failed');
   }
 
@@ -227,7 +240,7 @@ export class CompletedSectionComponent {
   // for leftover files anyway, that prompt (which has Cancel) is the question.
   async clearFailedDownloads() {
     const ids: string[] = [];
-    this.downloads.done.forEach((dl, key) => { if (dl.status === 'error') ids.push(key); });
+    this.downloads.done.forEach((dl, key) => { if (this.sessionDoneIds.has(key) && dl.status === 'error') ids.push(key); });
     if (ids.length === 0) {
       return;
     }
@@ -251,7 +264,7 @@ export class CompletedSectionComponent {
   retryFailedDownloads() {
     const failed: [string, Download][] = [];
     this.downloads.done.forEach((dl, key) => {
-      if (dl.status === 'error') {
+      if (this.sessionDoneIds.has(key) && dl.status === 'error') {
         failed.push([key, dl]);
       }
     });
@@ -431,7 +444,7 @@ export class CompletedSectionComponent {
   private rebuildSortedDone() {
     const result: [string, Download][] = [];
     this.downloads.done.forEach((dl, key) => {
-      result.push([key, dl]);
+      if (this.sessionDoneIds.has(key)) result.push([key, dl]);
     });
     if (!this.sortAscending) {
       result.reverse();
