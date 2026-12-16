@@ -166,7 +166,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   onGlassPointerMove(event: PointerEvent): void {
     if (event.pointerType === 'touch') return;
     const target = event.target as HTMLElement | null;
-    const panel = target?.closest<HTMLElement>('.dk-hero, .add-url-box, app-completed-section');
+    const panel = target?.closest<HTMLElement>('.dk-hero, .dk-download-panel, app-completed-section');
     if (!panel) return;
     const rect = panel.getBoundingClientRect();
     const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
@@ -178,7 +178,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   @HostListener('document:pointerout', ['$event'])
   onGlassPointerOut(event: PointerEvent): void {
     const target = event.target as HTMLElement | null;
-    const panel = target?.closest<HTMLElement>('.dk-hero, .add-url-box, app-completed-section');
+    const panel = target?.closest<HTMLElement>('.dk-hero, .dk-download-panel, app-completed-section');
     if (panel && !panel.contains(event.relatedTarget as Node | null)) {
       panel.style.setProperty('--glass-x', '50%');
       panel.style.setProperty('--glass-y', '50%');
