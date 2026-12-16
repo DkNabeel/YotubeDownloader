@@ -1,0 +1,4 @@
+aiohttp
+python-socketio>=5.0,<6.0
+watchfiles
+yt-dlp[default,curl-cffi]
