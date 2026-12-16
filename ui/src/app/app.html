@@ -1,8 +1,7 @@
 <nav class="navbar navbar-expand-md navbar-dark dk-topbar">
   <div class="container-fluid">
     <a class="navbar-brand d-flex align-items-center dk-brand" href="#" aria-label="DKdownloader home">
-      <span class="dk-brand-mark">DK</span>
-      <span>DK<span class="dk-brand-light">downloader</span></span>
+      <span class="dk-brand-capsule"><span class="dk-brand-mark">DK</span><span>DK<span class="dk-brand-light">downloader</span></span></span>
     </a>
   </div>
 </nav>
@@ -35,7 +34,7 @@
     <form #f="ngForm">
       <div class="container add-url-box">
       <!-- Main URL Input with Download Button -->
-      <div class="row mb-4">
+      <div class="row mb-3 dk-url-row">
         <div class="col">
           <ng-template #urlBarActions>
             @if (addInProgress && cancelRequested) {
@@ -146,7 +145,7 @@
            fields it carries, in the order Type, Codec, Format, Quality, Tags,
            Language, Subtitle Source. -->
       @if (catalog) {
-      <div class="row mb-3 g-3">
+      <div class="row mb-2 g-2 dk-options-row">
           <div [class]="optionColumnClass()">
             <div class="input-group">
               <span class="input-group-text">Type</span>
