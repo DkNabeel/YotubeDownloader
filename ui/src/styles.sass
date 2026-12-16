@@ -1727,3 +1727,26 @@ app-completed-section .table thead
     .dk-brand-mark, .dk-hero:before, .dk-download-panel:before, app-completed-section:before
         animation: none !important
         transition: none !important
+
+
+/* Remove the old interior pointer-glow layer; the light belongs on the rim. */
+.dk-hero:after, .dk-download-panel:after, app-completed-section:after, .dk-brand-capsule:after
+    display: none !important
+
+.dk-hero:before, .dk-download-panel:before, app-completed-section:before, .dk-brand-capsule:before
+    background: conic-gradient(from var(--edge-angle, 0deg), transparent 0deg 294deg, rgba(255,255,255,.08) 304deg, rgba(255,255,255,.98) 318deg, rgba(194,237,255,1) 328deg, rgba(255,255,255,.82) 338deg, transparent 352deg 360deg)
+    transition: background .06s linear, opacity .16s ease
+    filter: drop-shadow(0 0 3px rgba(220,247,255,.75))
+
+.dk-download-panel .dk-url-row .input-group
+    border-radius: 13px
+.dk-download-panel .dk-options-row .input-group
+    border-radius: 11px
+.dk-download-panel .dk-options-row .input-group-text,
+.dk-download-panel .dk-options-row .form-select
+    min-height: 38px
+.dk-download-panel .dk-advanced-trigger
+    margin-top: 5px
+    color: rgba(255,255,255,.92)
+.dk-download-panel .dk-advanced-label
+    color: rgba(255,255,255,.68)
