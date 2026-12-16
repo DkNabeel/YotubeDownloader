@@ -1760,3 +1760,165 @@ app-completed-section .table thead
 
 .dk-hero:before, .dk-download-panel:before, app-completed-section:before, .dk-brand-capsule:before
     filter: url(#dk-edge-wave) drop-shadow(0 0 3px rgba(220,247,255,.78))
+
+
+/* ── DK Liquid Glass v2: dark sapphire scene + optical lens surfaces ── */
+html, body
+    min-height: 100%
+    background-color: #050a20
+
+body
+    color: #f5f8ff
+    background-image:
+        radial-gradient(ellipse 78% 62% at 4% 96%, rgba(73,119,194,.92) 0%, rgba(37,66,130,.62) 35%, transparent 72%),
+        radial-gradient(ellipse 55% 78% at 92% 8%, rgba(25,43,102,.78) 0%, transparent 68%),
+        radial-gradient(ellipse 42% 62% at 76% 84%, rgba(16,27,72,.88) 0%, transparent 72%),
+        linear-gradient(132deg, #07091f 0%, #101a43 48%, #030718 100%)
+    background-attachment: fixed
+    background-size: cover
+
+/* Subtle curved wallpaper ribbons: the reference's deep blue, sculpted glass look. */
+body:before
+    content: ""
+    position: fixed
+    inset: -12%
+    z-index: -1
+    pointer-events: none
+    background:
+        radial-gradient(ellipse 46% 86% at 18% 24%, transparent 58%, rgba(156,196,255,.30) 58.3%, rgba(74,117,194,.16) 59%, transparent 61%),
+        radial-gradient(ellipse 42% 88% at 96% 50%, transparent 57%, rgba(111,150,226,.18) 57.3%, rgba(54,86,155,.12) 58%, transparent 60%),
+        radial-gradient(ellipse 52% 80% at 70% 8%, transparent 63%, rgba(120,158,235,.14) 63.3%, transparent 65%)
+    filter: blur(1px)
+    opacity: .85
+
+/* Optical refraction is supported by Chromium browsers; other engines retain the clear-glass fallback. */
+@supports (backdrop-filter: url(#dk-liquid-refraction))
+    .dk-hero, .dk-download-panel, .dk-glass-tile, .dk-brand-capsule, app-completed-section
+        backdrop-filter: url(#dk-liquid-refraction) blur(2px) saturate(1.72)
+        -webkit-backdrop-filter: url(#dk-liquid-refraction) blur(2px) saturate(1.72)
+
+.dk-hero, .dk-download-panel, app-completed-section
+    border: 1px solid rgba(221,237,255,.42)
+    background: linear-gradient(145deg, rgba(204,224,255,.105), rgba(111,145,205,.035) 42%, rgba(255,255,255,.065))
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.58), inset 0 -1px 0 rgba(175,205,255,.12), 0 22px 60px rgba(0,0,18,.28)
+    backdrop-filter: blur(12px) saturate(1.65)
+    -webkit-backdrop-filter: blur(12px) saturate(1.65)
+.dk-hero
+    min-height: 330px
+    border-radius: 30px
+    background: linear-gradient(135deg, rgba(185,210,255,.10), rgba(98,128,190,.035) 55%, rgba(255,255,255,.055))
+.dk-hero:before, .dk-download-panel:before, app-completed-section:before, .dk-brand-capsule:before
+    opacity: .95
+    filter: drop-shadow(0 0 4px rgba(186,219,255,.58))
+.dk-hero:after, .dk-download-panel:after, app-completed-section:after, .dk-brand-capsule:after
+    display: none !important
+
+.dk-glass-tile
+    border: 1px solid rgba(224,238,255,.62)
+    background: linear-gradient(145deg, rgba(203,224,255,.17), rgba(110,143,202,.045) 52%, rgba(255,255,255,.09))
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.66), inset 0 -1px 0 rgba(180,207,255,.18), 0 14px 34px rgba(0,0,22,.25)
+    backdrop-filter: blur(12px) saturate(1.75)
+    -webkit-backdrop-filter: blur(12px) saturate(1.75)
+
+/* The small studio label now lives under the hero copy, not inside the URL card. */
+.dk-hero-start-card
+    display: inline-flex
+    flex-direction: column
+    gap: 4px
+    margin-top: 18px
+    padding: 10px 16px 11px
+    border: 1px solid rgba(221,237,255,.55)
+    border-radius: 15px
+    background: linear-gradient(145deg, rgba(213,230,255,.16), rgba(112,145,205,.045))
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.62), 0 8px 24px rgba(0,0,24,.16)
+    backdrop-filter: blur(14px) saturate(1.7)
+    -webkit-backdrop-filter: blur(14px) saturate(1.7)
+    position: relative
+    z-index: 2
+.dk-hero-start-card .dk-section-kicker
+    color: rgba(235,244,255,.7)
+    font-size: .65rem
+    letter-spacing: .16em
+    font-weight: 750
+.dk-hero-start-card h2
+    margin: 0
+    color: #fff
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem)
+    line-height: 1.1
+    letter-spacing: -.045em
+.dk-hero-start-card h2 span
+    color: #b9d6ff
+
+/* Short, focused URL studio — no oversized title block. */
+.dk-download-panel
+    width: min(70%, 790px)
+    margin: 14px auto 0
+    padding: 13px 15px 14px
+    border-radius: 22px
+.dk-download-panel .dk-section-heading
+    display: none
+.dk-download-panel form
+    margin: 0
+.dk-download-panel .dk-url-row
+    margin: 0 0 7px !important
+.dk-download-panel .dk-url-row .input-group
+    border: 1px solid rgba(225,239,255,.66)
+    border-radius: 13px
+    overflow: hidden
+    background: rgba(186,211,255,.075)
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.42), 0 5px 18px rgba(0,0,20,.15)
+.dk-download-panel .dk-options-row
+    padding: 6px 8px
+    border: 1px solid rgba(220,237,255,.48)
+    border-radius: 13px
+    background: linear-gradient(135deg, rgba(205,226,255,.09), rgba(110,144,205,.025))
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.38)
+    backdrop-filter: blur(12px) saturate(1.6)
+    -webkit-backdrop-filter: blur(12px) saturate(1.6)
+.dk-download-panel .form-control, .dk-download-panel .form-select, .dk-download-panel .input-group-text
+    min-height: 38px
+    color: #f8fbff !important
+    background: rgba(194,218,255,.085) !important
+    border-color: rgba(221,237,255,.38) !important
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.24)
+.dk-download-panel .form-control::placeholder
+    color: rgba(241,247,255,.78)
+.dk-download-panel .form-select option
+    color: #15213e
+    background: #f1f5ff
+.dk-download-panel .download-split .btn-primary
+    min-height: 38px
+    color: #fff
+    border: 1px solid rgba(233,243,255,.74)
+    background: linear-gradient(145deg, rgba(210,228,255,.22), rgba(130,163,221,.12))
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.68), inset 0 -1px 0 rgba(255,255,255,.12), 0 5px 15px rgba(0,0,25,.16)
+.dk-download-panel .download-split .btn-primary:hover:not(:disabled)
+    background: linear-gradient(145deg, rgba(226,239,255,.31), rgba(150,181,235,.18))
+    border-color: rgba(255,255,255,.9)
+.dk-download-panel .download-split .dropdown-toggle
+    min-width: 36px
+.dk-download-panel .dk-advanced-trigger
+    margin-top: 5px
+    color: rgba(238,246,255,.9)
+.dk-download-panel .dk-advanced-label
+    color: rgba(216,230,255,.62)
+
+/* Reflected rim: bright top-left specular, cooler lower edge, no neon purple. */
+.dk-hero, .dk-download-panel, app-completed-section, .dk-brand-capsule, .dk-glass-tile, .dk-hero-start-card
+    outline: 1px solid rgba(255,255,255,.035)
+.dk-hero:hover, .dk-download-panel:hover, app-completed-section:hover
+    border-color: rgba(239,247,255,.68)
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(175,205,255,.2), 0 26px 72px rgba(0,0,22,.32)
+
+@media (max-width: 767.98px)
+    body
+        background-attachment: scroll
+    .dk-hero
+        min-height: 0
+        padding: 24px 20px 26px
+    .dk-hero-start-card
+        margin-top: 14px
+    .dk-download-panel
+        width: 100%
+        margin-top: 12px
+        padding: 10px
