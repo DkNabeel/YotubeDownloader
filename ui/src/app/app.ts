@@ -184,6 +184,13 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     const nearest = distances.reduce((a, b) => a.d < b.d ? a : b);
     const angle = Math.atan2(nearest.py - rect.height / 2, nearest.px - rect.width / 2) * 180 / Math.PI + 90;
     panel.style.setProperty('--edge-angle', angle.toFixed(1) + 'deg');
+    panel.style.setProperty('--glass-x', (x / rect.width * 100).toFixed(1) + '%');
+    panel.style.setProperty('--glass-y', (y / rect.height * 100).toFixed(1) + '%');
+
+    // Modulate the refraction strength as the pointer approaches the glass rim.
+    const nearestDistance = Math.min(...distances.map(edge => edge.d));
+    const intensity = Math.max(7, Math.min(20, 20 - nearestDistance / Math.max(1, Math.min(rect.width, rect.height)) * 24));
+    document.getElementById('dk-refraction-map')?.setAttribute('scale', intensity.toFixed(1));
   }
 
   constructor() {
