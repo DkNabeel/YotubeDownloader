@@ -1,4 +1,4 @@
-import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, HostListener, afterNextRender, viewChild, viewChildren, inject, OnDestroy, OnInit } from '@angular/core';
 import { Observable, OperatorFunction, Subject, Subscription, from, map, merge, debounceTime, distinctUntilChanged, filter, finalize, mergeMap, tap } from 'rxjs';
@@ -26,25 +26,17 @@ import {
   FormatCatalog,
   FormatOption,
 } from './interfaces';
-import { SpeedPipe } from './pipes';
-import {
-  ToastContainerComponent,
-  PlaylistBrowserComponent,
-  BatchImportComponent,
-  CompletedSectionComponent,
-} from './components/';
+import { ToastContainerComponent, PlaylistBrowserComponent, BatchImportComponent, CompletedSectionComponent } from './components/';
 
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
         FormsModule,
-        NgTemplateOutlet,
         DecimalPipe,
         FontAwesomeModule,
         NgbModule,
         NgSelectModule,
-        SpeedPipe,
         ToastContainerComponent,
         CompletedSectionComponent,
   ],
@@ -162,35 +154,73 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   faChevronRight = faChevronRight;
   faChevronDown = faChevronDown;
   faUpload = faUpload;
+  private glassRafId?: number;
+  private lastPointerEvent?: PointerEvent;
+  private reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   @HostListener('document:pointermove', ['$event'])
   onGlassPointerMove(event: PointerEvent): void {
-    if (event.pointerType === 'touch') return;
-    const target = event.target as HTMLElement | null;
-    const panel = target?.closest<HTMLElement>('.dk-hero, .dk-download-panel, app-completed-section, .dk-brand-capsule');
-    if (!panel) return;
-    const rect = panel.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
+    if (event.pointerType === 'touch' || this.reducedMotionQuery.matches) return;
+    this.lastPointerEvent = event;
+    if (this.glassRafId !== undefined) return;
+    this.glassRafId = requestAnimationFrame(() => {
+      this.glassRafId = undefined;
+      if (this.lastPointerEvent) {
+        this.updateGlassEdgeHighlights(this.lastPointerEvent.clientX, this.lastPointerEvent.clientY);
+      }
+    });
+  }
 
-    // Find the nearest point on the rectangle perimeter. The specular rim
-    // follows this point instead of painting a glow in the middle of the card.
-    const x = Math.max(0, Math.min(rect.width, event.clientX - rect.left));
-    const y = Math.max(0, Math.min(rect.height, event.clientY - rect.top));
-    const distances = [
-      { d: y, px: x, py: 0 },
-      { d: rect.width - x, px: rect.width, py: y },
-      { d: rect.height - y, px: x, py: rect.height },
-      { d: x, px: 0, py: y },
-    ];
-    const nearest = distances.reduce((a, b) => a.d < b.d ? a : b);
-    const angle = Math.atan2(nearest.py - rect.height / 2, nearest.px - rect.width / 2) * 180 / Math.PI + 90;
-    panel.style.setProperty('--edge-angle', angle.toFixed(1) + 'deg');
-    panel.style.setProperty('--glass-x', (x / rect.width * 100).toFixed(1) + '%');
-    panel.style.setProperty('--glass-y', (y / rect.height * 100).toFixed(1) + '%');
+  @HostListener('document:pointerleave')
+  onGlassPointerLeave(): void {
+    const panels = document.querySelectorAll<HTMLElement>(
+      '.dk-brand-capsule, .dk-hero, .dk-glass-tile, .dk-studio-intro, .dk-studio-controls, app-completed-section, .dk-footer-pill'
+    );
+    panels.forEach((panel) => panel.style.setProperty('--edge-active', '0'));
+  }
 
-    // Modulate the refraction strength as the pointer approaches the glass rim.
-    const nearestDistance = Math.min(...distances.map(edge => edge.d));
-    const intensity = Math.max(7, Math.min(20, 20 - nearestDistance / Math.max(1, Math.min(rect.width, rect.height)) * 24));
-    document.getElementById('dk-refraction-map')?.setAttribute('scale', intensity.toFixed(1));
+  private updateGlassEdgeHighlights(clientX: number, clientY: number): void {
+    const proximity = 92;
+    const panels = document.querySelectorAll<HTMLElement>(
+      '.dk-brand-capsule, .dk-hero, .dk-glass-tile, .dk-studio-intro, .dk-studio-controls, app-completed-section, .dk-footer-pill'
+    );
+    panels.forEach((panel) => {
+      const rect = panel.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const clampedX = Math.max(rect.left, Math.min(rect.right, clientX));
+      const clampedY = Math.max(rect.top, Math.min(rect.bottom, clientY));
+      const inside =
+        clientX >= rect.left && clientX <= rect.right &&
+        clientY >= rect.top && clientY <= rect.bottom;
+
+      let borderX = clampedX - rect.left;
+      let borderY = clampedY - rect.top;
+      let dist: number;
+
+      if (inside) {
+        const dTop = borderY;
+        const dRight = rect.width - borderX;
+        const dBottom = rect.height - borderY;
+        const dLeft = borderX;
+        dist = Math.min(dTop, dRight, dBottom, dLeft);
+        if (dist === dTop) borderY = 0;
+        else if (dist === dRight) borderX = rect.width;
+        else if (dist === dBottom) borderY = rect.height;
+        else borderX = 0;
+      } else {
+        dist = Math.hypot(clientX - clampedX, clientY - clampedY);
+      }
+
+      if (dist > proximity) {
+        panel.style.setProperty('--edge-active', '0');
+        return;
+      }
+      const strength = Math.pow(1 - dist / proximity, 1.35);
+      panel.style.setProperty('--edge-x', `${((borderX / rect.width) * 100).toFixed(2)}%`);
+      panel.style.setProperty('--edge-y', `${((borderY / rect.height) * 100).toFixed(2)}%`);
+      panel.style.setProperty('--edge-active', strength.toFixed(3));
+    });
   }
 
   constructor() {
@@ -269,15 +299,24 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
 
   // Focusing a box the current layout hides is a no-op, so the one on display
   // ends up focused.
-  private focusUrlInput() {
+  focusUrlInput() {
     for (const input of this.urlInputs()) {
       input.nativeElement.focus();
     }
   }
 
+  selectMediaType(typeId: string) {
+    if (this.downloadTypes.some(t => t.id === typeId) && this.downloadType !== typeId) {
+      this.downloadType = typeId;
+      this.downloadTypeChanged();
+    }
+    this.focusUrlInput();
+  }
+
   ngOnDestroy() {
     this.addRequestSub?.unsubscribe();
     if (this.downloadStartingTimer) clearTimeout(this.downloadStartingTimer);
+    if (this.glassRafId !== undefined) cancelAnimationFrame(this.glassRafId);
     this.colorSchemeMediaQuery.removeEventListener('change', this.onColorSchemeChanged);
   }
 

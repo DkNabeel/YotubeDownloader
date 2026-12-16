@@ -1,300 +1,368 @@
 <svg class="dk-filter-defs" aria-hidden="true" focusable="false">
   <filter id="dk-liquid-refraction" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="glassNoise">
-      <animate attributeName="baseFrequency" values="0.012 0.018;0.014 0.016;0.012 0.018" dur="18s" repeatCount="indefinite" />
-    </feTurbulence>
-    <feDisplacementMap id="dk-refraction-map" in="SourceGraphic" in2="glassNoise" scale="12" xChannelSelector="R" yChannelSelector="G" />
+    <feTurbulence type="fractalNoise" baseFrequency="0.008 0.014" numOctaves="2" seed="9" result="glassNoise" />
+    <feDisplacementMap id="dk-refraction-map" in="SourceGraphic" in2="glassNoise" scale="14" xChannelSelector="R" yChannelSelector="G" />
   </filter>
 </svg>
 
-<nav class="navbar navbar-expand-md navbar-dark dk-topbar">
-  <div class="container-fluid">
-    <a class="navbar-brand d-flex align-items-center dk-brand" href="#" aria-label="DKdownloader home">
-      <span class="dk-brand-capsule"><span class="dk-brand-mark">DK</span><span>DK<span class="dk-brand-light">downloader</span></span></span>
-    </a>
-  </div>
-</nav>
+<div class="dk-wallpaper" aria-hidden="true">
+  <svg class="dk-wallpaper-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="dk-bg-base" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#03081a" />
+        <stop offset="48%" stop-color="#07153a" />
+        <stop offset="100%" stop-color="#030a20" />
+      </linearGradient>
+      <linearGradient id="dk-ribbon-left" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0f3488" stop-opacity="0.72" />
+        <stop offset="55%" stop-color="#0a205c" stop-opacity="0.58" />
+        <stop offset="100%" stop-color="#040d29" stop-opacity="0.9" />
+      </linearGradient>
+      <linearGradient id="dk-ribbon-right" x1="0%" y1="0%" x2="90%" y2="100%">
+        <stop offset="0%" stop-color="#0d2c7a" stop-opacity="0.65" />
+        <stop offset="55%" stop-color="#06143c" stop-opacity="0.88" />
+        <stop offset="100%" stop-color="#03091f" stop-opacity="0.96" />
+      </linearGradient>
+      <linearGradient id="dk-ribbon-bottom" x1="0%" y1="100%" x2="85%" y2="15%">
+        <stop offset="0%" stop-color="#1d6cf0" stop-opacity="0.68" />
+        <stop offset="45%" stop-color="#0e3796" stop-opacity="0.52" />
+        <stop offset="100%" stop-color="#040e2d" stop-opacity="0.1" />
+      </linearGradient>
+      <linearGradient id="dk-rim-bright" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#48a8ff" stop-opacity="0.1" />
+        <stop offset="38%" stop-color="#69c6ff" stop-opacity="0.95" />
+        <stop offset="68%" stop-color="#2c84ff" stop-opacity="0.72" />
+        <stop offset="100%" stop-color="#1348b8" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="dk-rim-cyan" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#3c9cff" stop-opacity="0.85" />
+        <stop offset="42%" stop-color="#8cd8ff" stop-opacity="0.98" />
+        <stop offset="100%" stop-color="#195be0" stop-opacity="0.15" />
+      </linearGradient>
+      <filter id="dk-rim-glow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="24" />
+      </filter>
+      <filter id="dk-rim-soft" x="-25%" y="-25%" width="150%" height="150%">
+        <feGaussianBlur stdDeviation="7" />
+      </filter>
+    </defs>
 
-<main role="main" class="container container-xl dk-shell">
-  <section class="dk-hero" aria-labelledby="dk-hero-title">
-    <div class="dk-hero-copy">
-      <div class="dk-eyebrow"><span class="dk-live-dot"></span> YOUR MEDIA, YOUR LIBRARY</div>
-      <h1 id="dk-hero-title">Keep what<br><span>moves you.</span></h1>
-      <p class="dk-hero-subtitle">A cleaner way to collect videos, audio and playlists.</p>
-      <div class="dk-type-line" aria-label="Paste. Choose. Download.">
-        <span class="dk-type-prefix">Your next download:</span>
-        <span class="dk-type-words"><span>Paste a link.</span><span>Pick your quality.</span><span>Save it your way.</span></span>
+    <rect width="1440" height="900" fill="url(#dk-bg-base)" />
+
+    <!-- Sweeping upper-left sapphire glass fold (kept deep so hero copy pops) -->
+    <path d="M-120,-80 C200,20 470,180 730,455 L380,980 L-160,980 Z" fill="url(#dk-ribbon-left)" opacity="0.62" />
+    <path d="M-120,-80 C200,20 470,180 730,455" fill="none" stroke="url(#dk-rim-bright)" stroke-width="46" filter="url(#dk-rim-glow)" opacity="0.34" />
+
+    <!-- Upper-center to right sweeping sapphire lens arc (illuminating hero tiles) -->
+    <path d="M460,-105 C710,75 1010,215 1540,480 L1540,-130 Z" fill="url(#dk-ribbon-right)" />
+    <path d="M460,-105 C710,75 1010,215 1540,480" fill="none" stroke="url(#dk-rim-cyan)" stroke-width="68" filter="url(#dk-rim-glow)" opacity="0.86" />
+    <path d="M460,-105 C710,75 1010,215 1540,480" fill="none" stroke="#9ce0ff" stroke-width="10" filter="url(#dk-rim-soft)" opacity="0.72" />
+
+    <!-- Secondary upper-right arc framing the floating hero tiles -->
+    <path d="M260,-110 C560,125 910,305 1510,320" fill="none" stroke="url(#dk-rim-bright)" stroke-width="44" filter="url(#dk-rim-glow)" opacity="0.48" />
+
+    <!-- Lower-left surging sapphire glass wave -->
+    <path d="M-110,960 C55,650 220,455 560,295 C330,520 270,740 325,960 Z" fill="url(#dk-ribbon-bottom)" opacity="0.92" />
+    <path d="M-110,960 C55,650 220,455 560,295" fill="none" stroke="url(#dk-rim-cyan)" stroke-width="64" filter="url(#dk-rim-glow)" opacity="0.82" />
+    <path d="M-110,960 C55,650 220,455 560,295" fill="none" stroke="#85d4ff" stroke-width="10" filter="url(#dk-rim-soft)" opacity="0.65" />
+
+    <!-- Lower-right deep shadow crescent for depth contrast -->
+    <path d="M900,980 C1065,710 1265,545 1540,465 L1540,980 Z" fill="#040b24" opacity="0.9" />
+    <path d="M900,980 C1065,710 1265,545 1540,465" fill="none" stroke="#2c7bf2" stroke-width="34" filter="url(#dk-rim-glow)" opacity="0.4" />
+    <path d="M900,980 C1065,710 1265,545 1540,465" fill="none" stroke="#53a9ff" stroke-width="6" filter="url(#dk-rim-soft)" opacity="0.42" />
+  </svg>
+</div>
+
+<div class="dk-page-shell">
+  <header class="dk-topbar">
+    <a class="dk-brand-capsule" href="#" aria-label="DKDownloader home">
+      <span class="dk-refract-caustic" aria-hidden="true"></span>
+      <span class="dk-brand-mark">DK</span>
+      <span class="dk-brand-name">DK<span class="dk-brand-light">Downloader</span></span>
+    </a>
+  </header>
+
+  <main role="main">
+    <!-- Hero Glass Panel -->
+    <section class="dk-hero" aria-labelledby="dk-hero-title">
+      <span class="dk-refract-caustic" aria-hidden="true"></span>
+      <div class="dk-hero-copy">
+        <div class="dk-eyebrow">
+          <span class="dk-live-dot"></span>
+          <span>YOUR MEDIA, YOUR LIBRARY</span>
+        </div>
+        <h1 id="dk-hero-title">Keep what<span>moves you.</span></h1>
+        <p class="dk-hero-subtitle">A cleaner way to collect videos, audio and playlists.</p>
       </div>
-      <div class="dk-hero-start-card">
-        <span class="dk-section-kicker">THE DOWNLOAD STUDIO</span>
-        <h2 id="dk-download-title">Start with a link<span>.</span></h2>
+
+      <div class="dk-hero-tiles">
+        <button type="button" class="dk-glass-tile dk-tile-audio" (click)="selectMediaType('audio')" aria-label="Switch to Audio downloads">
+          <span class="dk-refract-caustic" aria-hidden="true"></span>
+          <span class="dk-tile-icon" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 3.2c0-.7-.65-1.22-1.34-1.08l-8 1.6A1.1 1.1 0 0 0 8.8 4.8v9.45a3.35 3.35 0 1 0 1.8 2.97V8.42l6.6-1.32v5.65a3.35 3.35 0 1 0 1.8 2.97V3.2Z" />
+            </svg>
+          </span>
+          <span class="dk-tile-label">Audio Collection</span>
+        </button>
+
+        <button type="button" class="dk-glass-tile dk-tile-video" (click)="selectMediaType('video')" aria-label="Switch to Video downloads">
+          <span class="dk-refract-caustic" aria-hidden="true"></span>
+          <span class="dk-tile-icon" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8.3 5.25c-.92-.56-2.1.1-2.1 1.18v11.14c0 1.08 1.18 1.74 2.1 1.18l9.48-5.57c.9-.53.9-1.83 0-2.36L8.3 5.25Z" />
+            </svg>
+          </span>
+          <span class="dk-tile-label">Video Collection</span>
+        </button>
       </div>
-    </div>
-    <div class="dk-hero-art" aria-hidden="true">
-      <div class="dk-orbit dk-orbit-one"></div>
-      <div class="dk-orbit dk-orbit-two"></div>
-      <div class="dk-glass-tile dk-tile-back"><span class="dk-tile-kicker">MEDIA / 02</span><span class="dk-tile-wave">♫</span><span class="dk-tile-caption">Audio collection</span></div>
-      <div class="dk-glass-tile dk-tile-front"><span class="dk-tile-kicker">READY TO SAVE</span><span class="dk-play-symbol">▶</span><span class="dk-tile-caption">Video · Playlist · More</span></div>
-      <div class="dk-float-chip"><span class="dk-live-dot"></span> All in one place</div>
-    </div>
-    <div class="dk-hero-index">01 <span>/</span> DOWNLOAD STUDIO</div>
-  </section>
-  <section class="dk-download-panel" aria-labelledby="dk-download-title">
-    <form #f="ngForm">
-      <div class="container add-url-box">
-      <!-- Main URL Input with Download Button -->
-      <div class="row mb-3 dk-url-row">
-        <div class="col">
-          <ng-template #urlBarActions>
-            @if (addInProgress && cancelRequested) {
-              <button class="btn btn-warning btn-lg px-3" type="button" disabled>
-                <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-                Canceling...
-              </button>
-            } @else if (addInProgress) {
-              <button class="btn btn-secondary btn-lg px-3 add-progress-btn" type="button" disabled>
-                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
-                Adding...
-              </button>
-              <button class="btn btn-outline-danger btn-lg px-3 add-cancel-btn"
-                type="button"
-                (click)="cancelAdding()"
-                aria-label="Cancel adding URL"
-                title="Cancel adding URL">
-                <fa-icon [icon]="faTimesCircle" class="me-1" /> Cancel
-              </button>
-            } @else {
-              <!-- Primary action scans videos first; non-video downloads keep the original one-click flow. -->
-              <div class="btn-group download-split" ngbDropdown placement="bottom-end" container="body">
-                <button class="btn btn-primary btn-lg px-4" type="button"
-                  (click)="downloadType !== 'video' || (scannedUrl === (addUrl ?? '').trim() && scanResult?.formats?.length) ? addDownload() : scanVideo()"
-                  [disabled]="downloads.loading || scanning">
-                  @if (scanning) {
-                    <span class="spinner-border spinner-border-sm me-2" role="status"></span>Scanning...
-                  } @else if (downloadType !== 'video' || (scannedUrl === (addUrl ?? '').trim() && scanResult?.formats?.length)) {
-                    Download
-                  } @else {
-                    Scan video
-                  }
+    </section>
+
+    <!-- Download Studio (2 horizontal aligned panels) -->
+    <section class="dk-studio" aria-labelledby="dk-download-title">
+      <button type="button" class="dk-studio-intro" (click)="focusUrlInput()">
+        <span class="dk-refract-caustic" aria-hidden="true"></span>
+        <span class="dk-intro-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+        </span>
+        <span class="dk-intro-text">
+          <h2 id="dk-download-title">Start with a link</h2>
+          <p>Paste a video, channel, or playlist URL to download.</p>
+        </span>
+        <span class="dk-intro-arrow" aria-hidden="true">
+          <fa-icon [icon]="faChevronRight" />
+        </span>
+      </button>
+
+      <div class="dk-studio-controls">
+        <span class="dk-refract-caustic" aria-hidden="true"></span>
+        <form #f="ngForm">
+          <!-- URL Row -->
+          <div class="dk-url-row">
+            <div class="dk-url-field">
+              <span class="dk-url-prefix-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+              </span>
+              <input type="text" #urlInput
+                autocomplete="off"
+                spellcheck="false"
+                class="dk-url-input"
+                placeholder="Enter video, channel, or playlist URL"
+                [(ngModel)]="addUrl"
+                (ngModelChange)="urlChanged($event)"
+                [ngModelOptions]="{standalone: true}"
+                [disabled]="addInProgress || subscribeInProgress">
+            </div>
+
+            <div class="dk-action-cluster">
+              @if (addInProgress && cancelRequested) {
+                <button class="btn btn-warning px-3" type="button" disabled>
+                  <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                  Canceling...
                 </button>
-                <button class="btn btn-primary btn-lg dropdown-toggle dropdown-toggle-split" type="button"
-                  ngbDropdownToggle
-                  [disabled]="downloads.loading">
-                  <span class="visually-hidden">More download actions</span>
+              } @else if (addInProgress) {
+                <button class="btn btn-secondary px-3 add-progress-btn" type="button" disabled>
+                  <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                  Adding...
                 </button>
-                <div ngbDropdownMenu>
-                  <button type="button" ngbDropdownItem
-                    (click)="browsePlaylist()"
-                    [disabled]="!addUrl || !addUrl.trim()">
-                    Browse&hellip;
+                <button class="btn btn-outline-danger px-3 add-cancel-btn"
+                  type="button"
+                  (click)="cancelAdding()"
+                  aria-label="Cancel adding URL"
+                  title="Cancel adding URL">
+                  <fa-icon [icon]="faTimesCircle" class="me-1" /> Cancel
+                </button>
+              } @else {
+                <div class="dk-scan-split" ngbDropdown placement="bottom-end" container="body">
+                  <button class="dk-scan-btn" type="button"
+                    (click)="downloadType !== 'video' || (scannedUrl === (addUrl ?? '').trim() && scanResult?.formats?.length) ? addDownload() : scanVideo()"
+                    [disabled]="downloads.loading || scanning">
+                    @if (scanning) {
+                      <span class="spinner-border spinner-border-sm" role="status"></span>
+                      <span>Scanning...</span>
+                    } @else if (downloadType !== 'video' || (scannedUrl === (addUrl ?? '').trim() && scanResult?.formats?.length)) {
+                      <fa-icon [icon]="faDownload" />
+                      <span>Download</span>
+                    } @else {
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m20 20-3.8-3.8" />
+                      </svg>
+                      <span>Scan Video</span>
+                    }
                   </button>
+                  <button class="dk-scan-toggle" type="button"
+                    ngbDropdownToggle
+                    [disabled]="downloads.loading"
+                    aria-label="More download actions">
+                    <fa-icon [icon]="faChevronDown" size="xs" />
+                  </button>
+                  <div ngbDropdownMenu>
+                    <button type="button" ngbDropdownItem
+                      (click)="browsePlaylist()"
+                      [disabled]="!addUrl || !addUrl.trim()">
+                      Browse&hellip;
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Compact Selectors + Advanced Control -->
+          @if (catalog) {
+            <div class="dk-pill-row">
+              <div class="dk-option-pill">
+                <span class="dk-pill-label">Type</span>
+                <select class="dk-pill-select"
+                  name="downloadType"
+                  [(ngModel)]="downloadType"
+                  (change)="downloadTypeChanged()"
+                  [disabled]="addInProgress || subscribeInProgress || downloads.loading">
+                  @for (type of downloadTypes; track type.id) {
+                    <option [ngValue]="type.id">{{ type.text }}</option>
+                  }
+                </select>
+              </div>
+
+              @if (codecOptions.length) {
+                <div class="dk-option-pill">
+                  <span class="dk-pill-label">Codec</span>
+                  <select class="dk-pill-select"
+                    name="codec"
+                    [(ngModel)]="codec"
+                    (change)="codecChanged()"
+                    [disabled]="addInProgress || subscribeInProgress || downloads.loading">
+                    @for (vc of codecOptions; track vc.id) {
+                      <option [ngValue]="vc.id">{{ vc.text }}</option>
+                    }
+                  </select>
+                </div>
+              }
+
+              <div class="dk-option-pill">
+                @if (hasSubtitleSettings()) {
+                  <span class="dk-pill-label help-title" ngbPopover="Subtitle output format for captions mode." triggers="click" autoClose="outside" container="body">Format</span>
+                } @else {
+                  <span class="dk-pill-label">Format</span>
+                }
+                <select class="dk-pill-select"
+                  name="format"
+                  [(ngModel)]="format"
+                  (change)="formatChanged()"
+                  [disabled]="addInProgress || subscribeInProgress || downloads.loading || !hasFormatChoice()">
+                  @for (f of formatOptions; track f.id) {
+                    <option [ngValue]="f.id">{{ f.text }}</option>
+                  }
+                </select>
+              </div>
+
+              @if ((downloadType !== 'video' && qualities.length) || (downloadType === 'video' && scanResult?.formats?.length)) {
+                <div class="dk-option-pill">
+                  <span class="dk-pill-label">Quality</span>
+                  <select class="dk-pill-select"
+                    name="quality"
+                    [(ngModel)]="quality"
+                    (change)="qualityChanged()"
+                    [disabled]="addInProgress || subscribeInProgress || downloads.loading || !hasQualityChoice()">
+                    @for (q of qualities; track q.id) {
+                      <option [ngValue]="q.id">{{ q.text }}</option>
+                    }
+                  </select>
+                </div>
+              }
+
+              @if (currentType()?.audio_tags) {
+                <div class="dk-option-pill">
+                  <span class="dk-pill-label help-title" ngbPopover="Tags and cover art written into the file. Format Auto with Tags None saves the audio exactly as the site serves it." triggers="click" autoClose="outside" container="body">Tags</span>
+                  <select class="dk-pill-select"
+                    name="audioTags"
+                    [ngModel]="displayedAudioTags()"
+                    (ngModelChange)="audioTagsChanged($event)"
+                    [disabled]="addInProgress || subscribeInProgress || downloads.loading || !tagsSupported()">
+                    @for (t of audioTagsOptions; track t.id) {
+                      <option [ngValue]="t.id">{{ t.text }}</option>
+                    }
+                  </select>
+                </div>
+              }
+
+              @if (currentType()?.subtitle_language) {
+                <div class="dk-option-pill">
+                  <span class="dk-pill-label help-title" ngbPopover="Subtitle language (you can type any language code)." triggers="click" autoClose="outside" container="body">Language</span>
+                  <input class="dk-pill-input"
+                    type="text"
+                    list="subtitleLanguageOptions"
+                    name="subtitleLanguage"
+                    [(ngModel)]="subtitleLanguage"
+                    (change)="subtitleLanguageChanged()"
+                    [disabled]="addInProgress || subscribeInProgress || downloads.loading"
+                    placeholder="en">
+                  <datalist id="subtitleLanguageOptions">
+                    @for (lang of subtitleLanguages; track lang.id) {
+                      <option [value]="lang.id">{{ lang.text }}</option>
+                    }
+                  </datalist>
+                </div>
+              }
+
+              @if (currentType()?.subtitle_mode) {
+                <div class="dk-option-pill">
+                  <span class="dk-pill-label help-title" ngbPopover="Choose manual, auto, or fallback preference for captions mode." triggers="click" autoClose="outside" container="body">Source</span>
+                  <select class="dk-pill-select"
+                    name="subtitleMode"
+                    [(ngModel)]="subtitleMode"
+                    (change)="subtitleModeChanged()"
+                    [disabled]="addInProgress || subscribeInProgress || downloads.loading">
+                    @for (mode of subtitleModes; track mode.id) {
+                      <option [ngValue]="mode.id">{{ mode.text }}</option>
+                    }
+                  </select>
+                </div>
+              }
+
+              <button type="button"
+                class="dk-advanced-pill"
+                (click)="toggleAdvanced()"
+                [attr.aria-expanded]="isAdvancedOpen"
+                aria-controls="advancedOptions">
+                <span>Advanced</span>
+                <fa-icon [icon]="isAdvancedOpen ? faChevronDown : faChevronRight" size="xs" />
+              </button>
+            </div>
+          }
+
+          @if (downloadStarting) {
+            <div class="dk-preparing-banner" role="status" aria-live="polite">
+              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+              <span><strong>Preparing your download…</strong> Please keep this page open. Your browser download will start shortly.</span>
+            </div>
+          }
+
+          @if (scanResult?.formats?.length && scannedUrl === (addUrl ?? '').trim()) {
+            <div class="dk-scan-preview" role="status">
+              @if (scanResult.thumbnail) {
+                <img [src]="scanResult.thumbnail" [alt]="scanResult.title || 'Video thumbnail'">
+              }
+              <div class="flex-grow-1 min-w-0">
+                <div class="fw-semibold text-truncate">{{ scanResult.title }}</div>
+                <div class="small text-light opacity-75">
+                  {{ scanResult.formats.length }} video qualities detected
+                  @if (scanResult.duration) { · {{ scanResult.duration | number:'1.0-0' }}s }
                 </div>
               </div>
-            }
-          </ng-template>
-
-          <!-- The URL box takes input while the queue is still loading so a paste
-               right after the page opens is not lost; the buttons wait. -->
-          <!-- Narrow viewports: full-width field, then Bootstrap btn-group (no faux input-group strip) -->
-          <div class="vstack gap-2 d-md-none">
-            <input type="text" #urlInput
-              autocomplete="off"
-              spellcheck="false"
-              class="form-control form-control-lg"
-              placeholder="Enter video, channel, or playlist URL"
-              [(ngModel)]="addUrl"
-              (ngModelChange)="urlChanged($event)"
-              [ngModelOptions]="{standalone: true}"
-              [disabled]="addInProgress || subscribeInProgress">
-            <div class="btn-group w-100" role="group" aria-label="Download actions">
-              <ng-container [ngTemplateOutlet]="urlBarActions" />
             </div>
-          </div>
-
-          <!-- md and up: standard input-group so Bootstrap handles fused borders -->
-          <div class="input-group input-group-lg shadow-sm d-none d-md-flex">
-            <input type="text" #urlInput
-              autocomplete="off"
-              spellcheck="false"
-              class="form-control form-control-lg"
-              placeholder="Enter video, channel, or playlist URL"
-              [(ngModel)]="addUrl"
-              (ngModelChange)="urlChanged($event)"
-              [ngModelOptions]="{standalone: true}"
-              [disabled]="addInProgress || subscribeInProgress">
-            <ng-container [ngTemplateOutlet]="urlBarActions" />
-          </div>
-        </div>
-      </div>
-
-      @if (downloadStarting) {
-        <div class="alert alert-info d-flex align-items-center gap-2 py-2 mb-3" role="status" aria-live="polite">
-          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-          <span><strong>Preparing your download…</strong> Please keep this page open. Your browser download will start shortly.</span>
-        </div>
-      }
-
-      @if (scanResult?.formats?.length && scannedUrl === (addUrl ?? '').trim()) {
-        <div class="alert alert-info d-flex flex-column flex-md-row align-items-md-center gap-2 mb-3" role="status">
-          @if (scanResult.thumbnail) {
-            <img [src]="scanResult.thumbnail" [alt]="scanResult.title || 'Video thumbnail'"
-              class="rounded" style="width: 112px; max-height: 64px; object-fit: cover;">
           }
-          <div class="flex-grow-1">
-            <strong>{{ scanResult.title }}</strong>
-            <div class="small">
-              {{ scanResult.formats.length }} available video qualities detected.
-              @if (scanResult.duration) { Duration: {{ scanResult.duration | number:'1.0-0' }} seconds. }
-            </div>
-          </div>
-        </div>
-      }
 
-      <!-- Options Row: built from the server's catalog. Each type shows the
-           fields it carries, in the order Type, Codec, Format, Quality, Tags,
-           Language, Subtitle Source. -->
-      @if (catalog) {
-      <div class="row mb-2 g-2 dk-options-row">
-          <div [class]="optionColumnClass()">
-            <div class="input-group">
-              <span class="input-group-text">Type</span>
-              <select class="form-select"
-                name="downloadType"
-                [(ngModel)]="downloadType"
-                (change)="downloadTypeChanged()"
-                [disabled]="addInProgress || subscribeInProgress || downloads.loading">
-                @for (type of downloadTypes; track type.id) {
-                  <option [ngValue]="type.id">{{ type.text }}</option>
-                }
-              </select>
-            </div>
-          </div>
-          @if (codecOptions.length) {
-          <div [class]="optionColumnClass()">
-            <div class="input-group">
-              <span class="input-group-text">Codec</span>
-              <select class="form-select"
-                name="codec"
-                [(ngModel)]="codec"
-                (change)="codecChanged()"
-                [disabled]="addInProgress || subscribeInProgress || downloads.loading">
-                @for (vc of codecOptions; track vc.id) {
-                  <option [ngValue]="vc.id">{{ vc.text }}</option>
-                }
-              </select>
-            </div>
-          </div>
-          }
-          <div [class]="optionColumnClass()">
-            <div class="input-group">
-              @if (hasSubtitleSettings()) {
-                <span class="input-group-text help-title" ngbPopover="Subtitle output format for captions mode." triggers="click" autoClose="outside" container="body">Format</span>
-              } @else {
-                <span class="input-group-text">Format</span>
-              }
-              <select class="form-select"
-                name="format"
-                [(ngModel)]="format"
-                (change)="formatChanged()"
-                [disabled]="addInProgress || subscribeInProgress || downloads.loading || !hasFormatChoice()">
-                @for (f of formatOptions; track f.id) {
-                  <option [ngValue]="f.id">{{ f.text }}</option>
-                }
-              </select>
-            </div>
-          </div>
-          @if ((downloadType !== 'video' && qualities.length) || (downloadType === 'video' && scanResult?.formats?.length)) {
-          <div [class]="optionColumnClass()">
-            <div class="input-group">
-              <span class="input-group-text">Quality</span>
-              <select class="form-select"
-                name="quality"
-                [(ngModel)]="quality"
-                (change)="qualityChanged()"
-                [disabled]="addInProgress || subscribeInProgress || downloads.loading || !hasQualityChoice()">
-                @for (q of qualities; track q.id) {
-                  <option [ngValue]="q.id">{{ q.text }}</option>
-                }
-              </select>
-            </div>
-          </div>
-          }
-          @if (currentType()?.audio_tags) {
-          <div [class]="optionColumnClass()">
-            <div class="input-group">
-              <span class="input-group-text help-title" ngbPopover="Tags and cover art written into the file. Format Auto with Tags None saves the audio exactly as the site serves it." triggers="click" autoClose="outside" container="body">Tags</span>
-              <select class="form-select"
-                name="audioTags"
-                [ngModel]="displayedAudioTags()"
-                (ngModelChange)="audioTagsChanged($event)"
-                [disabled]="addInProgress || subscribeInProgress || downloads.loading || !tagsSupported()">
-                @for (t of audioTagsOptions; track t.id) {
-                  <option [ngValue]="t.id">{{ t.text }}</option>
-                }
-              </select>
-            </div>
-          </div>
-          }
-          @if (currentType()?.subtitle_language) {
-          <div [class]="optionColumnClass()">
-            <div class="input-group">
-              <span class="input-group-text help-title" ngbPopover="Subtitle language (you can type any language code)." triggers="click" autoClose="outside" container="body">Language</span>
-              <input class="form-control"
-                type="text"
-                list="subtitleLanguageOptions"
-                name="subtitleLanguage"
-                [(ngModel)]="subtitleLanguage"
-                (change)="subtitleLanguageChanged()"
-                [disabled]="addInProgress || subscribeInProgress || downloads.loading"
-                placeholder="e.g. en, es, zh-Hans">
-              <datalist id="subtitleLanguageOptions">
-                @for (lang of subtitleLanguages; track lang.id) {
-                  <option [value]="lang.id">{{ lang.text }}</option>
-                }
-              </datalist>
-            </div>
-          </div>
-          }
-          @if (currentType()?.subtitle_mode) {
-          <div [class]="optionColumnClass()">
-            <div class="input-group">
-              <span class="input-group-text help-title" ngbPopover="Choose manual, auto, or fallback preference for captions mode." triggers="click" autoClose="outside" container="body">Subtitle Source</span>
-              <select class="form-select"
-                name="subtitleMode"
-                [(ngModel)]="subtitleMode"
-                (change)="subtitleModeChanged()"
-                [disabled]="addInProgress || subscribeInProgress || downloads.loading">
-                @for (mode of subtitleModes; track mode.id) {
-                  <option [ngValue]="mode.id">{{ mode.text }}</option>
-                }
-              </select>
-            </div>
-          </div>
-          }
-      </div>
-      }
-
-      <div class="row mb-3 g-3">
-        <div class="col-12 text-start">
-          <button type="button"
-            class="btn btn-link p-0 text-decoration-none dk-advanced-trigger"
-            (click)="toggleAdvanced()"
-            [attr.aria-expanded]="isAdvancedOpen"
-            aria-controls="advancedOptions">
-            <span class="dk-advanced-label">More control, when you need it</span><span class="dk-advanced-title">Advanced settings</span>
-            <fa-icon
-              [icon]="isAdvancedOpen ? faChevronDown : faChevronRight"
-              class="ms-1" />
-          </button>
-        </div>
-      </div>
-
-      <!-- Advanced Options Panel -->
-      <div class="row">
-        <div class="col-12">
+          <!-- Advanced Options Drawer -->
           <div class="collapse show" id="advancedOptions" [ngbCollapse]="!isAdvancedOpen">
-            <div class="pt-1 pb-2">
-              <!-- Output -->
+            <div class="dk-advanced-drawer">
               <div class="settings-section-label">Output</div>
               <div class="row g-3">
                 <div class="col-md-6">
@@ -345,45 +413,44 @@
                       </div>
                     </div>
                     @if (splitByChapters) {
-                    <div class="col">
-                      <div class="input-group">
-                        <span class="input-group-text help-title" ngbPopover="Output template for chapter files." triggers="click" autoClose="outside" container="body">Template</span>
-                        <input type="text" class="form-control" name="chapterTemplate" [(ngModel)]="chapterTemplate"
-                          (change)="chapterTemplateChanged()" [disabled]="addInProgress || subscribeInProgress || downloads.loading">
+                      <div class="col">
+                        <div class="input-group">
+                          <span class="input-group-text help-title" ngbPopover="Output template for chapter files." triggers="click" autoClose="outside" container="body">Template</span>
+                          <input type="text" class="form-control" name="chapterTemplate" [(ngModel)]="chapterTemplate"
+                            (change)="chapterTemplateChanged()" [disabled]="addInProgress || subscribeInProgress || downloads.loading">
+                        </div>
                       </div>
-                    </div>
                     }
                   </div>
                 </div>
                 @if (downloadType === 'video' || downloadType === 'audio') {
-                <div class="col-md-6">
-                  <div class="input-group">
-                    <span class="input-group-text help-title" ngbPopover="Optional start time (seconds, M:SS, or H:MM:SS). Blank = from start or YouTube &t= in URL." triggers="click" autoClose="outside" container="body">Clip start</span>
-                    <input type="text"
-                      class="form-control"
-                      name="clipStart"
-                      [(ngModel)]="clipStart"
-                      (change)="clipStartChanged()"
-                      placeholder="e.g. 2:26"
-                      [disabled]="addInProgress || subscribeInProgress || downloads.loading">
+                  <div class="col-md-6">
+                    <div class="input-group">
+                      <span class="input-group-text help-title" ngbPopover="Optional start time (seconds, M:SS, or H:MM:SS). Blank = from start or YouTube &t= in URL." triggers="click" autoClose="outside" container="body">Clip start</span>
+                      <input type="text"
+                        class="form-control"
+                        name="clipStart"
+                        [(ngModel)]="clipStart"
+                        (change)="clipStartChanged()"
+                        placeholder="e.g. 2:26"
+                        [disabled]="addInProgress || subscribeInProgress || downloads.loading">
+                    </div>
                   </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="input-group">
-                    <span class="input-group-text help-title" ngbPopover="Optional end time. Blank = until end of media." triggers="click" autoClose="outside" container="body">Clip end</span>
-                    <input type="text"
-                      class="form-control"
-                      name="clipEnd"
-                      [(ngModel)]="clipEnd"
-                      (change)="clipEndChanged()"
-                      placeholder="e.g. 3:24"
-                      [disabled]="addInProgress || subscribeInProgress || downloads.loading">
+                  <div class="col-md-6">
+                    <div class="input-group">
+                      <span class="input-group-text help-title" ngbPopover="Optional end time. Blank = until end of media." triggers="click" autoClose="outside" container="body">Clip end</span>
+                      <input type="text"
+                        class="form-control"
+                        name="clipEnd"
+                        [(ngModel)]="clipEnd"
+                        (change)="clipEndChanged()"
+                        placeholder="e.g. 3:24"
+                        [disabled]="addInProgress || subscribeInProgress || downloads.loading">
+                    </div>
                   </div>
-                </div>
                 }
               </div>
 
-              <!-- yt-dlp -->
               <div class="settings-section-label">yt-dlp</div>
               <div class="row g-3">
                 <div class="col-md-6">
@@ -414,22 +481,21 @@
                   </div>
                 </div>
                 @if (allowYtdlOptionsOverrides()) {
-                <div class="col-12">
-                  <div class="input-group">
-                    <span class="input-group-text help-title" ngbPopover="Optional per-download yt-dlp overrides as a JSON object." triggers="click" autoClose="outside" container="body">Custom yt-dlp Options</span>
-                    <input type="text"
-                      class="form-control"
-                      placeholder='e.g. {"writesubtitles": true}'
-                      name="ytdlOptionsOverrides"
-                      [(ngModel)]="ytdlOptionsOverrides"
-                      (change)="ytdlOptionsOverridesChanged()"
-                      [disabled]="addInProgress || subscribeInProgress || downloads.loading">
+                  <div class="col-12">
+                    <div class="input-group">
+                      <span class="input-group-text help-title" ngbPopover="Optional per-download yt-dlp overrides as a JSON object." triggers="click" autoClose="outside" container="body">Custom yt-dlp Options</span>
+                      <input type="text"
+                        class="form-control"
+                        placeholder='e.g. {"writesubtitles": true}'
+                        name="ytdlOptionsOverrides"
+                        [(ngModel)]="ytdlOptionsOverrides"
+                        (change)="ytdlOptionsOverridesChanged()"
+                        [disabled]="addInProgress || subscribeInProgress || downloads.loading">
+                    </div>
                   </div>
-                </div>
                 }
               </div>
 
-              <!-- Tools -->
               <div class="settings-section-label">Tools</div>
               <div class="row g-3">
                 <div class="col-md-4">
@@ -470,25 +536,25 @@
                 <div class="col-md-8">
                   <div class="action-group-label">Bulk Actions</div>
                   <div class="row g-2">
-                    <div class="col-4">
+                    <div class="col-12 col-sm-4">
                       <button type="button"
-                        class="btn btn-secondary w-100"
+                        class="dk-glass-action-btn w-100"
                         (click)="openBatchImportModal()">
                         <fa-icon [icon]="faFileImport" class="me-2" />
                         Import URLs
                       </button>
                     </div>
-                    <div class="col-4">
+                    <div class="col-12 col-sm-4">
                       <button type="button"
-                        class="btn btn-secondary w-100"
+                        class="dk-glass-action-btn w-100"
                         (click)="exportBatchUrls('all')">
                         <fa-icon [icon]="faFileExport" class="me-2" />
                         Export URLs
                       </button>
                     </div>
-                    <div class="col-4">
+                    <div class="col-12 col-sm-4">
                       <button type="button"
-                        class="btn btn-secondary w-100"
+                        class="dk-glass-action-btn w-100"
                         (click)="copyBatchUrls('all')">
                         <fa-icon [icon]="faCopy" class="me-2" />
                         Copy URLs
@@ -499,39 +565,42 @@
               </div>
             </div>
           </div>
-        </div>
+        </form>
       </div>
-    </div>
-    </form>
-  </section>
+    </section>
 
-  @if (downloads.loading) {
-    <div class="alert alert-info" role="alert">
-      Connecting to server...
-    </div>
-  }
-  <app-completed-section />
-
-</main><!-- /.container -->
-
-<footer class="footer navbar-dark py-3 mt-3 dk-footer">
-  <div class="container text-center">
-    @if (metubeVersion) {
-      <div class="footer-content">
-        <div class="version-item">
-          <span class="version-label">App</span>
-          <span class="version-value">{{metubeVersion}}</span>
-        </div>
-        <a href="assets/LICENSE" target="_blank" rel="noopener noreferrer" class="github-link">
-          <span>AGPL-3.0 License</span>
-        </a>
+    @if (downloads.loading) {
+      <div class="dk-preparing-banner mt-3" role="alert">
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        <span>Connecting to server...</span>
       </div>
     }
-  </div>
-</footer>
 
-<div class="dk-creator-credit" aria-label="Developer credit">
-  Crafted with passion by <strong>DK Nabeel</strong>
+    <app-completed-section />
+  </main>
+
+  <footer class="dk-footer">
+    @if (metubeVersion) {
+      <div class="dk-footer-pill">
+        <div class="footer-content">
+          <div class="version-item">
+            <span class="version-value">{{ metubeVersion }}</span>
+          </div>
+          @if (ytDlpOptionsUpdateTime) {
+            <span class="dk-footer-sep" aria-hidden="true">|</span>
+            <span>{{ ytDlpOptionsUpdateTime }}</span>
+          }
+          <span class="dk-footer-sep" aria-hidden="true">|</span>
+          <a href="assets/LICENSE" target="_blank" rel="noopener noreferrer" class="github-link">
+            <span>AGPL-3.0 License</span>
+          </a>
+        </div>
+      </div>
+    }
+    <div class="dk-creator-credit" aria-label="Developer credit">
+      Crafted with passion by <strong>DK Nabeel</strong>
+    </div>
+  </footer>
 </div>
 
 <app-toast-container />

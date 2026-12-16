@@ -1,11 +1,10 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe, KeyValuePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   DestroyRef,
   inject,
-  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -15,46 +14,54 @@ import {
   faChevronRight,
   faCopy,
   faDownload,
+  faEllipsisH,
   faExternalLinkAlt,
+  faFilm,
+  faFolderOpen,
+  faMusic,
+  faPlay,
   faRedoAlt,
   faShareNodes,
   faSortAmountDown,
   faSortAmountUp,
+  faTimes,
   faTimesCircle,
   faTrashAlt,
 } from '@fortawesome/free-solid-svg-icons';
-import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDropdownModule, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { Observable, from, merge, mergeMap, tap } from 'rxjs';
 import { actionError } from '../action-result';
 import {
   catalogTypes,
   downloadTypeLabel,
   formatCodecLabel,
+  formatLabel,
   formatQualityLabel,
 } from '../catalog-labels';
 import { Download, Status } from '../interfaces';
-import { FileSizePipe } from '../pipes';
+import { EtaPipe, FileSizePipe, SpeedPipe } from '../pipes';
 import { ADD_REQUEST_CONCURRENCY, DownloadsService } from '../services/downloads.service';
 import { SettingsStore } from '../services/settings-store.service';
 import { ToastService } from '../services/toast.service';
-import { SelectAllCheckboxComponent } from './master-checkbox.component';
-import { ItemCheckboxComponent } from './slave-checkbox.component';
 
 /**
- * The Completed section: finished and failed downloads, with their file
- * links, retry, share, error details and the clear/delete actions (which ask
- * about files on disk when DELETE_FILE_ON_TRASHCAN is 'ask').
+ * The Recent Downloads section: active queue items and current-session
+ * finished/failed downloads, rendered as glass media rows with thumbnails,
+ * metadata badges, status indicators, and aligned actions.
  */
 @Component({
   selector: 'app-completed-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DatePipe,
+    DecimalPipe,
+    KeyValuePipe,
     FontAwesomeModule,
+    NgbDropdownModule,
     NgbTooltip,
+    EtaPipe,
     FileSizePipe,
-    SelectAllCheckboxComponent,
-    ItemCheckboxComponent,
+    SpeedPipe,
   ],
   templateUrl: './completed-section.component.html',
   styleUrl: './completed-section.component.sass',
@@ -82,18 +89,24 @@ export class CompletedSectionComponent {
   private initialSnapshotCaptured = false;
   private readonly persistedDoneIds = new Set<string>();
   private readonly sessionDoneIds = new Set<string>();
-  readonly masterCheckbox = viewChild<SelectAllCheckboxComponent>('doneMasterCheckboxRef');
+  readonly brokenThumbs = new Set<string>();
 
   readonly faCheckCircle = faCheckCircle;
   readonly faChevronDown = faChevronDown;
   readonly faChevronRight = faChevronRight;
   readonly faCopy = faCopy;
   readonly faDownload = faDownload;
+  readonly faEllipsisH = faEllipsisH;
   readonly faExternalLinkAlt = faExternalLinkAlt;
+  readonly faFilm = faFilm;
+  readonly faFolderOpen = faFolderOpen;
+  readonly faMusic = faMusic;
+  readonly faPlay = faPlay;
   readonly faRedoAlt = faRedoAlt;
   readonly faShareNodes = faShareNodes;
   readonly faSortAmountDown = faSortAmountDown;
   readonly faSortAmountUp = faSortAmountUp;
+  readonly faTimes = faTimes;
   readonly faTimesCircle = faTimesCircle;
   readonly faTrashAlt = faTrashAlt;
 
@@ -109,14 +122,60 @@ export class CompletedSectionComponent {
         });
       }
       this.refresh();
-      // Undefined until the view exists; the first render reads the list itself.
-      this.masterCheckbox()?.selectionChanged();
       this.cdr.markForCheck();
     });
-    // Labels come from the catalog, and links from the configuration.
-    merge(this.downloads.formatsChanged, this.downloads.configurationChanged)
+    // Keep active queue rows and labels synchronized.
+    merge(
+      this.downloads.queueChanged,
+      this.downloads.updated,
+      this.downloads.formatsChanged,
+      this.downloads.configurationChanged,
+    )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.cdr.markForCheck());
+  }
+
+  asIsOrder() {
+    return 0;
+  }
+
+  formatLabel(download: Download): string {
+    return formatLabel(download, catalogTypes(this.downloads.formats));
+  }
+
+  isIndeterminate(download: Download): boolean {
+    return download.status === 'preparing' || download.status === 'postprocessing';
+  }
+
+  startQueueDownload(key: string) {
+    this.downloads.startById([key]).subscribe((res) => this.report(res, 'Start download failed'));
+  }
+
+  cancelQueueDownload(key: string) {
+    this.downloads.delById('queue', [key]).subscribe((res) => this.report(res, 'Cancel download failed'));
+  }
+
+  thumbnailUrl(key: string, download: Download): string | null {
+    if (this.brokenThumbs.has(key) || !download.url) return null;
+    try {
+      const parsed = new URL(download.url);
+      let videoId: string | null = null;
+      if (parsed.hostname === 'youtu.be') {
+        videoId = parsed.pathname.slice(1).split('/')[0] || null;
+      } else if (parsed.hostname.endsWith('youtube.com')) {
+        videoId = parsed.searchParams.get('v')
+          || (parsed.pathname.startsWith('/shorts/') ? parsed.pathname.split('/')[2] : null);
+      }
+      return videoId && /^[A-Za-z0-9_-]{6,20}$/.test(videoId)
+        ? `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
+  markThumbBroken(key: string) {
+    this.brokenThumbs.add(key);
   }
 
   private refresh() {

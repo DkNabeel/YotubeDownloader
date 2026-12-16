@@ -1,727 +1,1087 @@
-/* You can add global styles to this file, and also import other style files */
+/* DKDownloader — Sapphire Liquid Glass Design System */
 
-.navbar
-    background-color: var(--bs-dark) !important
-
-    [data-bs-theme="dark"] &
-        background-color: var(--bs-dark-bg-subtle) !important
-
-.ng-select
-    flex: 1
-
-    .ng-select-container
-        min-height: 38px
-
-    .ng-value
-        white-space: nowrap
-        overflow: visible
-
-    .ng-dropdown-panel
-        .ng-dropdown-panel-items
-            max-height: 300px
-
-            .ng-option
-                white-space: nowrap
-                overflow: visible
-                text-overflow: ellipsis
-
-
-
-/* DKdownloader — sapphire glass reference layout */
 :root
-    --dk-ink: #f5f8ff
-    --dk-muted: rgba(224,235,255,.72)
-    --dk-border: rgba(218,235,255,.52)
+    --dk-ink: #f6f9ff
+    --dk-ink-soft: rgba(218, 233, 255, 0.76)
+    --dk-ink-muted: rgba(188, 210, 245, 0.58)
+    --dk-ice-blue: #a9ceff
+    --dk-electric: #3a8eff
+    --dk-electric-deep: #1857d6
+    --dk-navy-base: #03081a
+    --dk-success: #4ade80
+    --dk-danger: #fb7185
+
+@mixin dk-optical-glass($radius, $alpha-top: 0.11, $alpha-mid: 0.22, $alpha-bot: 0.34, $blur: 22px)
+    position: relative
+    border-radius: $radius
+    isolation: isolate
+    background: radial-gradient(68% 46% at 52% 0%, rgba(145, 206, 255, 0.13), transparent 72%), linear-gradient(134deg, rgba(255, 255, 255, $alpha-top) 0%, rgba(155, 204, 255, 0.045) 28%, rgba(15, 40, 102, $alpha-mid) 56%, rgba(6, 17, 50, $alpha-bot) 100%)
+    backdrop-filter: blur($blur) saturate(1.6) contrast(1.04)
+    -webkit-backdrop-filter: blur($blur) saturate(1.6) contrast(1.04)
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.44), inset 0 14px 28px -18px rgba(135, 204, 255, 0.36), inset 0 -1px 0 rgba(128, 192, 255, 0.2), 0 22px 54px rgba(2, 6, 22, 0.56)
+
+    &::before
+        content: ""
+        position: absolute
+        inset: 0
+        border-radius: inherit
+        padding: 1px
+        pointer-events: none
+        z-index: 3
+        background: radial-gradient(150px circle at var(--edge-x, 50%) var(--edge-y, 0%), rgba(242, 250, 255, calc(var(--edge-active, 0) * 0.95)) 0%, rgba(92, 184, 255, calc(var(--edge-active, 0) * 0.68)) 42%, transparent 78%), linear-gradient(136deg, rgba(255, 255, 255, 0.86) 0%, rgba(164, 216, 255, 0.52) 15%, rgba(105, 164, 255, 0.16) 44%, rgba(88, 150, 255, 0.14) 70%, rgba(168, 220, 255, 0.54) 92%, rgba(255, 255, 255, 0.72) 100%)
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)
+        -webkit-mask-composite: xor
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)
+        mask-composite: exclude
+        transition: opacity 0.18s ease
+
+    &::after
+        content: ""
+        position: absolute
+        inset: 0
+        border-radius: inherit
+        pointer-events: none
+        z-index: 2
+        background: radial-gradient(210px 18px at 56% 0%, rgba(202, 236, 255, 0.38), transparent 72%), radial-gradient(130px 14px at 14% 0%, rgba(255, 255, 255, 0.32), transparent 72%), radial-gradient(140px 14px at 84% 100%, rgba(114, 188, 255, 0.24), transparent 72%)
 
 html
     min-height: 100%
-    background: #080f2b
+    background-color: var(--dk-navy-base)
 
 body
     min-height: 100vh
+    margin: 0
     color: var(--dk-ink)
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif
-    letter-spacing: -.018em
-    background: radial-gradient(ellipse 72% 55% at 6% 100%, rgba(58,132,224,.58), transparent 68%), radial-gradient(ellipse 55% 42% at 100% 0%, rgba(46,91,180,.26), transparent 72%), linear-gradient(135deg, #080d25 0%, #101c45 54%, #0a1434 100%)
-    background-attachment: fixed
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif
+    letter-spacing: -0.014em
+    background-color: var(--dk-navy-base)
+    overflow-x: hidden
 
+.dk-filter-defs
+    position: fixed
+    width: 0
+    height: 0
+    pointer-events: none
+    overflow: hidden
+
+/* Deep Sapphire Abstract Curved Glass Wallpaper */
+.dk-wallpaper
+    position: fixed
+    inset: 0
+    z-index: 0
+    pointer-events: none
+    overflow: hidden
+    background: radial-gradient(ellipse 68% 58% at 12% 102%, rgba(26, 98, 224, 0.38), transparent 70%), radial-gradient(ellipse 56% 48% at 74% 8%, rgba(42, 126, 245, 0.28), transparent 68%), linear-gradient(140deg, #030819 0%, #071336 48%, #040b22 100%)
+
+.dk-wallpaper-svg
+    width: 100%
+    height: 100%
+    display: block
+    object-fit: cover
+
+.dk-refract-caustic
+    position: absolute
+    inset: -1px
+    border-radius: inherit
+    pointer-events: none
+    z-index: 1
+    opacity: 0.42
+    background: radial-gradient(48% 28% at 24% 8%, rgba(130, 206, 255, 0.2), transparent 72%), radial-gradient(42% 24% at 86% 92%, rgba(72, 160, 255, 0.16), transparent 72%)
+    filter: url(#dk-liquid-refraction)
+
+/* Page Container */
+.dk-page-shell
+    position: relative
+    z-index: 1
+    width: min(calc(100% - 36px), 1180px)
+    margin: 0 auto
+    padding: 18px 0 18px
+
+/* Top Brand Capsule */
 .dk-topbar
-    min-height: 0
-    padding: 12px max(20px, calc((100vw - 1420px) / 2))
-    background: transparent !important
-    border: 0
-    box-shadow: none
-    backdrop-filter: none
-
-.dk-topbar .container-fluid
-    padding: 0
-
-.dk-brand
-    display: inline-flex
-    color: #fff !important
-    font-size: 1rem
-    font-weight: 700
-    letter-spacing: -.045em
+    display: flex
+    align-items: center
+    margin-bottom: 14px
 
 .dk-brand-capsule
+    @include dk-optical-glass(999px, 0.16, 0.24, 0.36, 18px)
     display: inline-flex
     align-items: center
-    gap: 11px
-    padding: 5px 15px 5px 6px
-    border: 1px solid rgba(226,239,255,.65)
-    border-radius: 17px
-    background: linear-gradient(145deg, rgba(222,237,255,.18), rgba(119,151,211,.07) 55%, rgba(255,255,255,.10))
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 8px 26px rgba(0,0,20,.22)
-    backdrop-filter: blur(20px) saturate(1.6)
-    -webkit-backdrop-filter: blur(20px) saturate(1.6)
+    gap: 10px
+    height: 42px
+    padding: 4px 16px 4px 6px
+    color: #fff
+    text-decoration: none
+    transition: transform 0.2s ease
+
+    &:hover
+        color: #fff
+        transform: translateY(-1px)
 
 .dk-brand-mark
     display: grid
-    width: 37px
-    height: 37px
     place-items: center
-    border: 1px solid rgba(255,255,255,.55)
+    width: 30px
+    height: 30px
     border-radius: 50%
-    color: white
-    background: radial-gradient(circle at 30% 22%, #f4f8ff, #a9d3ff 36%, #6a9edc 72%, #5676b5)
-    box-shadow: inset 0 1px 3px rgba(255,255,255,.8), 0 3px 12px rgba(94,157,255,.25)
-    font-size: .8rem
+    border: 1px solid rgba(255, 255, 255, 0.48)
+    background: radial-gradient(circle at 32% 24%, #9ad8ff 0%, #4496ff 40%, #1d62dd 78%, #123fa6 100%)
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.72), 0 3px 12px rgba(48, 134, 255, 0.48)
+    color: #fff
+    font-size: 0.74rem
     font-weight: 800
+    letter-spacing: -0.03em
+
+.dk-brand-name
+    font-size: 0.94rem
+    font-weight: 700
+    letter-spacing: -0.025em
+    color: #f8fbff
 
 .dk-brand-light
-    color: #d7e8ff
-    font-weight: 450
+    font-weight: 500
+    color: rgba(235, 244, 255, 0.9)
 
-.dk-shell
-    width: min(100% - 40px, 1420px)
-    max-width: 1420px
-    padding: 0 0 24px
-
+/* Hero Panel */
 .dk-hero
-    position: relative
+    @include dk-optical-glass(26px, 0.11, 0.22, 0.36, 22px)
     display: grid
-    grid-template-columns: 1.05fr .95fr
-    min-height: 498px
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr)
+    align-items: center
+    gap: 24px
+    min-height: 224px
+    padding: 26px 40px
     overflow: hidden
-    padding: clamp(36px, 4.4vw, 68px)
-    border: 1px solid rgba(218,235,255,.58)
-    border-radius: 34px
-    background: linear-gradient(112deg, rgba(190,211,248,.105), rgba(112,145,204,.035) 54%, rgba(210,229,255,.075))
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.48), inset 0 -1px 0 rgba(166,199,255,.13), 0 24px 72px rgba(0,0,20,.22)
-    backdrop-filter: blur(22px) saturate(1.45)
-    -webkit-backdrop-filter: blur(22px) saturate(1.45)
-    isolation: isolate
-
-.dk-hero:before
-    position: absolute
-    z-index: -1
-    inset: 0 auto 0 53%
-    width: 1px
-    background: linear-gradient(180deg, transparent, rgba(225,239,255,.2) 12%, rgba(225,239,255,.22) 86%, transparent)
-    content: ""
-
-.dk-hero:after
-    position: absolute
-    z-index: -1
-    right: -12%
-    bottom: -60%
-    width: 70%
-    height: 110%
-    border: 1px solid rgba(210,229,255,.10)
-    border-radius: 50%
-    content: ""
 
 .dk-hero-copy
-    z-index: 2
-    align-self: center
-    max-width: 650px
-    padding-right: 24px
-
-.dk-eyebrow, .dk-section-kicker
-    display: flex
-    align-items: center
-    gap: 10px
-    color: rgba(239,246,255,.83)
-    font-size: .72rem
-    font-weight: 800
-    letter-spacing: .17em
-
-.dk-live-dot
-    display: inline-block
-    width: 8px
-    height: 8px
-    flex: 0 0 8px
-    border-radius: 50%
-    background: #a4f4dc
-    box-shadow: 0 0 0 6px rgba(164,244,220,.10), 0 0 16px rgba(164,244,220,.55)
-
-.dk-hero h1
-    margin: 25px 0 14px
-    color: #f7f9ff
-    font-size: clamp(4.2rem, 6vw, 6.2rem)
-    font-weight: 780
-    line-height: .98
-    letter-spacing: -.075em
-
-.dk-hero h1 span
-    color: #d4e7ff
-
-.dk-hero-subtitle
-    max-width: 540px
-    margin: 0
-    color: rgba(241,247,255,.9)
-    font-size: clamp(1rem, 1.35vw, 1.22rem)
-    line-height: 1.55
-
-.dk-type-line
-    display: flex
-    flex-wrap: wrap
-    gap: 8px
-    margin-top: 30px
-    color: rgba(239,246,255,.9)
-    font-size: .9rem
-
-.dk-type-prefix
-    color: rgba(231,240,255,.82)
-
-.dk-type-words
-    display: inline-grid
-    min-width: 175px
-    font-weight: 750
-
-.dk-type-words span
-    grid-area: 1 / 1
-    opacity: 0
-    animation: dk-copy-cycle 9s infinite
-
-.dk-type-words span:nth-child(2)
-    animation-delay: 3s
-
-.dk-type-words span:nth-child(3)
-    animation-delay: 6s
-
-@keyframes dk-copy-cycle
-    0%, 3%
-        opacity: 0
-        transform: translateY(5px)
-    8%, 28%
-        opacity: 1
-        transform: translateY(0)
-    34%, 100%
-        opacity: 0
-        transform: translateY(-4px)
-
-.dk-hero-start-card
-    display: inline-flex
-    flex-direction: column
-    gap: 4px
-    margin-top: 24px
-    padding: 12px 18px 13px
-    border: 1px solid rgba(222,238,255,.62)
-    border-radius: 16px
-    background: linear-gradient(145deg, rgba(205,226,255,.17), rgba(111,148,211,.06))
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.52), 0 9px 24px rgba(0,0,20,.16)
-    backdrop-filter: blur(16px) saturate(1.5)
-    -webkit-backdrop-filter: blur(16px) saturate(1.5)
-
-.dk-hero-start-card .dk-section-kicker
-    color: rgba(225,239,255,.68)
-    font-size: .65rem
-
-.dk-hero-start-card h2
-    margin: 0
-    color: white
-    font-size: 1.55rem
-    font-weight: 700
-    letter-spacing: -.05em
-
-.dk-hero-start-card h2 span
-    color: #c4e0ff
-
-.dk-hero-art
     position: relative
-    min-height: 350px
-    align-self: center
-    perspective: 1000px
+    z-index: 4
 
-.dk-orbit
-    position: absolute
-    top: 50%
-    left: 50%
-    border: 1px solid rgba(210,229,255,.18)
-    border-radius: 50%
-    transform: translate(-50%, -50%)
-
-.dk-orbit-one
-    width: 410px
-    height: 300px
-
-.dk-orbit-two
-    width: 330px
-    height: 380px
-    transform: translate(-50%, -50%) rotate(48deg)
-
-.dk-glass-tile
-    position: absolute
-    display: flex
-    flex-direction: column
-    justify-content: space-between
-    width: 245px
-    height: 285px
-    padding: 22px
-    border: 1px solid rgba(226,240,255,.66)
-    border-radius: 30px
-    background: linear-gradient(145deg, rgba(216,233,255,.18), rgba(116,151,211,.055) 56%, rgba(230,241,255,.12))
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.62), inset 0 -1px 0 rgba(187,213,255,.18), 0 18px 42px rgba(0,0,20,.24)
-    backdrop-filter: blur(16px) saturate(1.65)
-    -webkit-backdrop-filter: blur(16px) saturate(1.65)
-    transition: transform .55s cubic-bezier(.2,.8,.2,1), border-color .35s ease
-
-.dk-tile-back
-    top: 35px
-    left: 8%
-    transform: rotate(-10deg)
-
-.dk-tile-front
-    top: 20px
-    right: 5%
-    transform: rotate(8deg)
-
-.dk-hero-art:hover .dk-tile-back
-    transform: translateY(-7px) rotate(-12deg)
-
-.dk-hero-art:hover .dk-tile-front
-    transform: translateY(-9px) rotate(10deg)
-
-.dk-tile-kicker
-    color: rgba(242,248,255,.85)
-    font-size: .65rem
-    font-weight: 800
-    letter-spacing: .15em
-
-.dk-tile-wave
-    align-self: center
-    color: #f5f9ff
-    font-size: 5.5rem
-    line-height: 1
-
-.dk-play-symbol
-    display: grid
-    width: 82px
-    height: 82px
-    align-self: center
-    place-items: center
-    border: 1px solid rgba(229,241,255,.54)
-    border-radius: 50%
-    color: white
-    background: rgba(207,227,255,.12)
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.35)
-    font-size: 1.8rem
-
-.dk-tile-caption
-    color: white
-    font-size: .9rem
-    font-weight: 700
-    text-align: center
-
-.dk-float-chip
-    position: absolute
-    right: 0
-    bottom: 40px
-    display: flex
-    align-items: center
-    gap: 10px
-    padding: 12px 17px
-    border: 1px solid rgba(225,239,255,.5)
-    border-radius: 999px
-    color: rgba(248,251,255,.94)
-    background: rgba(117,148,204,.13)
-    backdrop-filter: blur(18px)
-    -webkit-backdrop-filter: blur(18px)
-    font-size: .8rem
-
-.dk-hero-index
-    position: absolute
-    right: 34px
-    bottom: 26px
-    color: rgba(240,247,255,.85)
-    font-size: .67rem
-    font-weight: 800
-    letter-spacing: .17em
-
-.dk-hero-index span
-    margin: 0 10px
-    color: rgba(213,230,255,.48)
-
-.dk-download-panel
-    width: min(72%, 930px)
-    margin: 18px auto 28px
-    padding: 26px 28px 20px
-    border: 1px solid rgba(219,236,255,.56)
-    border-radius: 26px
-    background: linear-gradient(135deg, rgba(187,211,250,.11), rgba(113,147,207,.045) 58%, rgba(207,227,255,.08))
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 18px 48px rgba(0,0,20,.18)
-    backdrop-filter: blur(22px) saturate(1.5)
-    -webkit-backdrop-filter: blur(22px) saturate(1.5)
-
-.dk-download-panel .dk-section-heading
-    display: none
-
-.dk-download-panel form
-    margin: 0
-
-.dk-download-panel .add-url-box
-    width: 100%
-    max-width: none
-    padding: 0
-    border: 0
-    border-radius: 0
-    background: transparent
-    box-shadow: none
-
-.dk-download-panel .dk-url-row
-    margin: 0 0 8px !important
-
-.dk-download-panel .dk-url-row .input-group
-    overflow: hidden
-    border: 1px solid rgba(226,240,255,.68)
-    border-radius: 15px
-    background: rgba(185,210,250,.12)
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.46), 0 5px 18px rgba(0,0,20,.14)
-
-.dk-shell .form-control, .dk-shell .form-select, .dk-shell .input-group-text, .dk-shell .ng-select-container
-    min-height: 42px
-    color: #f6f9ff !important
-    border-color: rgba(218,235,255,.34) !important
-    background-color: rgba(183,207,246,.09) !important
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.18)
-
-.dk-shell .form-control::placeholder
-    color: rgba(239,246,255,.76)
-
-.dk-shell .input-group-text
-    color: rgba(248,251,255,.95) !important
-
-.dk-shell .form-select option
-    color: #15213e
-    background: #f2f6ff
-
-.dk-download-panel .dk-options-row
-    margin: 0 0 8px !important
-    padding: 7px 9px
-    border: 1px solid rgba(221,237,255,.48)
-    border-radius: 14px
-    background: rgba(160,190,239,.075)
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.28)
-
-.dk-download-panel .dk-options-row .input-group
-    min-width: 0
-
-.dk-download-panel .dk-options-row .input-group-text, .dk-download-panel .dk-options-row .form-select
-    min-height: 38px
-
-.dk-shell .btn
-    border-radius: 11px
-    font-weight: 650
-    transition: transform .2s ease, background .2s ease, border-color .2s ease
-
-.dk-shell .btn:hover:not(:disabled)
-    transform: translateY(-1px)
-
-.dk-download-panel .download-split .btn-primary
-    min-height: 42px
-    border: 1px solid rgba(225,240,255,.72)
-    color: white
-    background: linear-gradient(145deg, rgba(193,221,255,.32), rgba(93,147,232,.24))
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 5px 18px rgba(37,103,203,.22)
-
-.dk-download-panel .download-split .btn-primary:hover:not(:disabled)
-    background: linear-gradient(145deg, rgba(215,235,255,.42), rgba(112,164,244,.32))
-
-.dk-download-panel .download-split .dropdown-toggle
-    min-width: 42px
-
-.dk-download-panel .dk-advanced-trigger
+.dk-eyebrow
     display: inline-flex
     align-items: center
     gap: 9px
-    margin-top: 6px
-    padding: 10px 14px !important
-    border: 1px solid rgba(219,236,255,.34)
-    border-radius: 13px
-    color: rgba(245,249,255,.95) !important
-    background: rgba(174,200,242,.075)
-
-.dk-download-panel .dk-advanced-label
-    color: rgba(224,237,255,.65)
-
-.dk-shell .collapse
-    padding: 16px
-    border: 1px solid rgba(220,236,255,.28)
-    border-radius: 16px
-    background: rgba(10,22,55,.34)
-
-.dk-shell .settings-section-label, .dk-shell .action-group-label
-    margin: 14px 0 9px
-    color: rgba(225,238,255,.78)
-    font-size: .76rem
-    font-weight: 800
-    letter-spacing: .1em
+    color: rgba(226, 239, 255, 0.86)
+    font-size: 0.68rem
+    font-weight: 700
+    letter-spacing: 0.17em
     text-transform: uppercase
 
-.dk-shell .form-check-label, .dk-shell label, .dk-shell .text-body
-    color: rgba(245,249,255,.9)
+.dk-live-dot
+    width: 7px
+    height: 7px
+    border-radius: 50%
+    background: #67c4ff
+    box-shadow: 0 0 0 4px rgba(82, 178, 255, 0.16), 0 0 12px rgba(98, 192, 255, 0.85)
 
-.dk-shell .form-check-input
-    border-color: rgba(221,237,255,.55)
-    background-color: rgba(190,215,255,.12)
+.dk-hero h1
+    margin: 12px 0 10px
+    color: #ffffff
+    font-size: clamp(2.35rem, 4.1vw, 3.25rem)
+    font-weight: 800
+    line-height: 1.03
+    letter-spacing: -0.045em
 
-.dk-shell .form-check-input:checked
-    border-color: #8fc2ff
-    background-color: #548fd6
+    span
+        display: block
+        color: var(--dk-ice-blue)
 
-.dk-shell .card, .dk-shell .accordion-item, .dk-shell .list-group-item, .dk-shell .modal-content
-    color: #f5f8ff
-    border-color: rgba(220,236,255,.28)
-    background: rgba(15,29,66,.82)
-    backdrop-filter: blur(18px)
-    -webkit-backdrop-filter: blur(18px)
-
-.dk-shell .card-header, .dk-shell .accordion-button
-    color: #f5f8ff
-    background: rgba(175,203,247,.10)
-
-.dk-shell .table
-    color: #f0f5ff
-    --bs-table-color: #f0f5ff
-    --bs-table-bg: transparent
-    --bs-table-border-color: rgba(221,236,255,.12)
-
-.dk-shell .text-muted, .dk-shell .form-text
-    color: rgba(221,234,255,.66) !important
-
-.dk-shell .dropdown-menu
-    border: 1px solid rgba(220,236,255,.3)
-    background: rgba(16,31,70,.96)
-    backdrop-filter: blur(18px)
-
-.dk-shell .dropdown-item
-    color: #f5f8ff
-
-.dk-shell .dropdown-item:hover, .dk-shell .dropdown-item.active
-    color: #fff
-    background: rgba(135,178,239,.2)
-
-app-completed-section
-    display: block
-    margin: 26px 4px 22px
-    padding: 22px 24px 14px
-    overflow: hidden
-    border: 1px solid rgba(220,236,255,.55)
-    border-radius: 25px
-    background: linear-gradient(135deg, rgba(190,213,251,.105), rgba(112,146,207,.035) 58%, rgba(210,229,255,.075))
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.46), 0 18px 48px rgba(0,0,20,.16)
-    backdrop-filter: blur(20px) saturate(1.4)
-    -webkit-backdrop-filter: blur(20px) saturate(1.4)
-
-.metube-section-header
-    margin: 0 0 10px
-    padding: 0 0 12px
-    border-bottom: 1px solid rgba(221,237,255,.17)
-    background: transparent
-
-.metube-section-header:before
-    display: none
-
-.metube-section-toggle
-    color: #f5f8ff
-    font-size: 1.28rem
-    font-weight: 720
-
-.metube-section-chevron
-    color: rgba(219,235,255,.65)
-
-app-completed-section .overflow-auto
-    max-height: 360px
-    overflow: auto
-    scrollbar-width: thin
-    scrollbar-color: rgba(174,207,255,.45) transparent
-
-app-completed-section .table
+.dk-hero-subtitle
     margin: 0
-    color: #f1f6ff
-    --bs-table-color: #f1f6ff
-    --bs-table-bg: transparent
-    --bs-table-border-color: rgba(220,236,255,.13)
+    color: var(--dk-ink-soft)
+    font-size: 0.94rem
+    font-weight: 400
+    line-height: 1.48
 
-app-completed-section .table thead
-    position: sticky
-    top: 0
-    z-index: 2
-    color: #f6f9ff
-    background: rgba(12,25,59,.96)
-    backdrop-filter: blur(14px)
-
-app-completed-section .table th
-    padding: 12px 10px
-    font-size: .83rem
-    font-weight: 700
-    white-space: nowrap
-
-app-completed-section .table td
-    padding: 12px 10px
-    vertical-align: middle
-
-.dk-retry-button
-    padding: 7px 12px
-    border: 1px solid rgba(218,235,255,.4)
-    border-radius: 10px
-    color: #f5f8ff
-    background: rgba(174,203,246,.12)
-
-.dk-footer
-    margin-top: 10px !important
-    padding: 12px 16px 4px !important
-    border: 0
-    background: transparent !important
-
-.dk-footer .footer-content
+/* Floating Convex Hero Glass Tiles */
+.dk-hero-tiles
+    position: relative
+    z-index: 4
     display: flex
-    flex-wrap: wrap
     align-items: center
     justify-content: center
     gap: 12px
-    color: rgba(230,240,255,.78)
-    font-size: .78rem
+    perspective: 900px
+
+.dk-glass-tile
+    @include dk-optical-glass(24px, 0.2, 0.22, 0.36, 18px)
+    position: relative
+    display: flex
+    flex-direction: column
+    align-items: center
+    justify-content: space-between
+    width: 158px
+    height: 162px
+    padding: 26px 14px 16px
+    border: 0
+    color: #f8fbff
+    cursor: pointer
+    text-align: center
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.62), inset 0 22px 38px -18px rgba(185, 230, 255, 0.45), inset 0 -2px 8px rgba(108, 184, 255, 0.2), 0 22px 42px rgba(2, 8, 28, 0.62)
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.36s ease
+
+    &:focus-visible
+        outline: 2px solid rgba(135, 206, 255, 0.8)
+        outline-offset: 3px
+
+.dk-tile-audio
+    transform: rotate(-8deg) translateY(5px)
+
+    &:hover
+        transform: rotate(-10deg) translateY(-1px) scale(1.02)
+
+.dk-tile-video
+    transform: rotate(7deg) translateY(-3px)
+
+    &:hover
+        transform: rotate(9deg) translateY(-9px) scale(1.02)
+
+.dk-tile-icon
+    position: relative
+    z-index: 4
+    display: grid
+    place-items: center
+    width: 52px
+    height: 52px
+    color: #ffffff
+    filter: drop-shadow(0 4px 14px rgba(132, 202, 255, 0.45))
+
+.dk-tile-label
+    position: relative
+    z-index: 4
+    color: rgba(242, 247, 255, 0.94)
+    font-size: 0.78rem
+    font-weight: 600
+    letter-spacing: -0.01em
+
+/* Download Studio (2-column glass row) */
+.dk-studio
+    display: grid
+    grid-template-columns: minmax(260px, 0.94fr) minmax(0, 2.06fr)
+    gap: 16px
+    margin-top: 16px
+    align-items: stretch
+
+.dk-studio-intro
+    @include dk-optical-glass(22px, 0.12, 0.21, 0.34, 20px)
+    display: flex
+    align-items: center
+    gap: 14px
+    width: 100%
+    padding: 20px 22px
+    border: 0
+    color: #fff
+    text-align: left
+    cursor: pointer
+    transition: transform 0.22s ease
+
+    &:hover
+        transform: translateY(-1px)
+
+    &:hover .dk-intro-arrow
+        transform: translateX(2px)
+        color: #fff
+
+.dk-intro-icon
+    position: relative
+    z-index: 4
+    display: grid
+    place-items: center
+    flex: 0 0 36px
+    width: 36px
+    height: 36px
+    color: rgba(235, 244, 255, 0.92)
+    filter: drop-shadow(0 2px 10px rgba(105, 182, 255, 0.35))
+
+.dk-intro-text
+    position: relative
+    z-index: 4
+    flex: 1 1 auto
+    min-width: 0
+
+    h2
+        margin: 0 0 4px
+        color: #ffffff
+        font-size: 1.08rem
+        font-weight: 700
+        letter-spacing: -0.025em
+
+    p
+        margin: 0
+        color: rgba(206, 224, 255, 0.72)
+        font-size: 0.76rem
+        line-height: 1.38
+
+.dk-intro-arrow
+    position: relative
+    z-index: 4
+    flex: 0 0 auto
+    color: rgba(215, 232, 255, 0.72)
+    font-size: 0.85rem
+    transition: transform 0.2s ease, color 0.2s ease
+
+.dk-studio-controls
+    @include dk-optical-glass(22px, 0.11, 0.21, 0.34, 20px)
+    padding: 18px 20px
+
+    form
+        position: relative
+        z-index: 4
+        margin: 0
+
+.dk-url-row
+    display: flex
+    align-items: center
+    gap: 10px
+
+.dk-url-field
+    flex: 1 1 auto
+    min-width: 0
+    display: flex
+    align-items: center
+    gap: 10px
+    height: 42px
+    padding: 0 14px
+    border-radius: 13px
+    border: 1px solid rgba(190, 222, 255, 0.28)
+    background: linear-gradient(180deg, rgba(16, 36, 86, 0.45), rgba(10, 24, 62, 0.62))
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 14px rgba(2, 8, 26, 0.25)
+    transition: border-color 0.2s ease, box-shadow 0.2s ease
+
+    &:focus-within
+        border-color: rgba(124, 198, 255, 0.75)
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 0 3px rgba(58, 142, 255, 0.22)
+
+.dk-url-prefix-icon
+    flex: 0 0 auto
+    color: rgba(206, 226, 255, 0.78)
+    display: inline-flex
+
+.dk-url-input
+    flex: 1 1 auto
+    min-width: 0
+    height: 100%
+    border: 0
+    outline: 0
+    background: transparent
+    color: #f8fbff
+    font-size: 0.88rem
+
+    &::placeholder
+        color: rgba(205, 223, 252, 0.6)
+
+    &:disabled
+        opacity: 0.6
+
+.dk-action-cluster
+    flex: 0 0 auto
+    display: inline-flex
+    align-items: center
+    gap: 6px
+
+.dk-scan-split
+    display: inline-flex
+    align-items: stretch
+    height: 42px
+    border-radius: 13px
+    overflow: hidden
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 22px rgba(28, 108, 248, 0.42)
+
+.dk-scan-btn
+    display: inline-flex
+    align-items: center
+    gap: 8px
+    height: 42px
+    padding: 0 18px
+    border: 1px solid rgba(166, 214, 255, 0.48)
+    border-right: 0
+    border-radius: 13px 0 0 13px
+    background: linear-gradient(180deg, #439aff 0%, #246ce6 54%, #1853cb 100%)
+    color: #ffffff
+    font-size: 0.88rem
+    font-weight: 650
+    white-space: nowrap
+    transition: filter 0.18s ease, transform 0.18s ease
+
+    &:hover:not(:disabled)
+        filter: brightness(1.08)
+
+    &.dropdown-toggle::after
+        display: none
+
+.dk-icon-btn.dropdown-toggle::after
+    display: none
+
+    &:disabled
+        opacity: 0.65
+        cursor: not-allowed
+
+.dk-scan-toggle
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    width: 32px
+    height: 42px
+    padding: 0
+    border: 1px solid rgba(166, 214, 255, 0.48)
+    border-left: 1px solid rgba(255, 255, 255, 0.22)
+    border-radius: 0 13px 13px 0
+    background: linear-gradient(180deg, #358aff 0%, #1d60d8 100%)
+    color: #ffffff
+
+    &:hover:not(:disabled)
+        filter: brightness(1.08)
+
+    &.dropdown-toggle::after
+        display: none
+
+.dk-icon-btn.dropdown-toggle::after
+    display: none
+
+/* Compact Pill Selectors Row */
+.dk-pill-row
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 8px
+    margin-top: 11px
+
+.dk-option-pill
+    display: inline-flex
+    align-items: center
+    height: 34px
+    padding: 0 10px 0 11px
+    border-radius: 10px
+    border: 1px solid rgba(186, 218, 255, 0.24)
+    background: linear-gradient(180deg, rgba(162, 204, 255, 0.08), rgba(12, 28, 72, 0.42))
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2)
+    gap: 7px
+
+.dk-pill-label
+    color: rgba(196, 218, 252, 0.66)
+    font-size: 0.76rem
+    font-weight: 500
+    white-space: nowrap
+
+.dk-pill-select, .dk-pill-input
+    height: 100%
+    border: 0
+    outline: 0
+    background: transparent
+    color: #f6f9ff
+    font-size: 0.8rem
+    font-weight: 550
+    cursor: pointer
+
+.dk-pill-select
+    padding-right: 18px
+    -webkit-appearance: none !important
+    -moz-appearance: none !important
+    appearance: none !important
+    background-color: transparent
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='rgba(232,243,255,0.85)' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    background-repeat: no-repeat
+    background-position: right 2px center
+
+    &::picker-icon
+        display: none
+
+    option
+        background: #0d1d48
+        color: #f5f9ff
+
+    &:disabled
+        opacity: 0.58
+        cursor: not-allowed
+
+.dk-pill-input
+    width: 84px
+    cursor: text
+
+    &::placeholder
+        color: rgba(198, 218, 250, 0.5)
+
+.dk-advanced-pill
+    margin-left: auto
+    display: inline-flex
+    align-items: center
+    gap: 7px
+    height: 34px
+    padding: 0 12px
+    border-radius: 10px
+    border: 1px solid rgba(186, 218, 255, 0.24)
+    background: linear-gradient(180deg, rgba(162, 204, 255, 0.08), rgba(12, 28, 72, 0.42))
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2)
+    color: rgba(232, 243, 255, 0.88)
+    font-size: 0.78rem
+    font-weight: 600
+    outline: 0
+    transition: background 0.18s ease, border-color 0.18s ease
+
+    &:hover
+        background: rgba(34, 70, 152, 0.46)
+        border-color: rgba(186, 218, 255, 0.44)
+        color: #fff
+
+    &:focus-visible
+        outline: 2px solid rgba(135, 206, 255, 0.75)
+        outline-offset: 2px
+
+.dk-glass-action-btn
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    height: 38px
+    padding: 0 12px
+    border-radius: 10px
+    border: 1px solid rgba(186, 218, 255, 0.28)
+    background: linear-gradient(180deg, rgba(162, 204, 255, 0.12), rgba(14, 34, 84, 0.54))
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22)
+    color: #f3f7ff
+    font-size: 0.8rem
+    font-weight: 600
+    white-space: nowrap
+    transition: background 0.18s ease, border-color 0.18s ease
+
+    &:hover
+        background: linear-gradient(180deg, rgba(162, 204, 255, 0.22), rgba(24, 56, 130, 0.62))
+        border-color: rgba(206, 232, 255, 0.5)
+        color: #fff
+
+.dk-scan-preview, .dk-preparing-banner
+    display: flex
+    align-items: center
+    gap: 12px
+    margin-top: 12px
+    padding: 10px 13px
+    border-radius: 13px
+    border: 1px solid rgba(154, 208, 255, 0.3)
+    background: rgba(14, 38, 94, 0.48)
+    color: #eef5ff
+    font-size: 0.82rem
+
+    img
+        width: 88px
+        height: 50px
+        object-fit: cover
+        border-radius: 8px
+        flex-shrink: 0
+
+.dk-advanced-drawer
+    margin-top: 12px
+    padding: 16px
+    border-radius: 16px
+    border: 1px solid rgba(186, 218, 255, 0.22)
+    background: rgba(8, 20, 54, 0.52)
+
+/* Recent Downloads Panel */
+app-completed-section
+    @include dk-optical-glass(24px, 0.10, 0.21, 0.34, 22px)
+    display: block
+    margin-top: 16px
+    padding: 20px 24px 18px
+
+.dk-history-shell
+    position: relative
+    z-index: 4
+
+.dk-history-head
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 14px
+    margin-bottom: 14px
+
+.dk-history-title-btn
+    display: inline-flex
+    align-items: center
+    gap: 12px
+    padding: 0
+    border: 0
+    background: transparent
+    color: inherit
+    text-align: left
+    cursor: pointer
+
+.dk-history-icon
+    display: grid
+    place-items: center
+    width: 32px
+    height: 32px
+    color: rgba(235, 245, 255, 0.92)
+    flex-shrink: 0
+
+.dk-history-heading
+    display: flex
+    flex-direction: column
+    gap: 2px
+
+    strong
+        color: #ffffff
+        font-size: 1.15rem
+        font-weight: 700
+        letter-spacing: -0.025em
+
+    span
+        color: rgba(204, 223, 255, 0.64)
+        font-size: 0.76rem
+        font-weight: 400
+
+.dk-history-head-right
+    display: inline-flex
+    align-items: center
+    gap: 8px
+    flex-shrink: 0
+
+.dk-history-collapse-btn
+    width: 34px
+    height: 34px
+
+.dk-retry-failed-btn
+    display: inline-flex
+    align-items: center
+    gap: 7px
+    height: 34px
+    padding: 0 13px
+    border-radius: 11px
+    border: 1px solid rgba(196, 224, 255, 0.34)
+    background: linear-gradient(180deg, rgba(160, 206, 255, 0.14), rgba(14, 34, 84, 0.44))
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3)
+    color: #f4f8ff
+    font-size: 0.79rem
+    font-weight: 600
+    white-space: nowrap
+    transition: background 0.18s ease, border-color 0.18s ease
+
+    &:hover
+        background: linear-gradient(180deg, rgba(160, 206, 255, 0.24), rgba(22, 52, 120, 0.56))
+        border-color: rgba(215, 236, 255, 0.6)
+
+.dk-media-scroll
+    overflow-x: auto
+    max-height: 410px
+    overflow-y: auto
+    scrollbar-width: thin
+    scrollbar-color: rgba(132, 186, 255, 0.38) transparent
+
+.dk-media-list
+    display: flex
+    flex-direction: column
+    gap: 10px
+
+.dk-media-row
+    position: relative
+    display: grid
+    grid-template-columns: 92px minmax(200px, 1.8fr) auto minmax(145px, 0.9fr) auto
+    align-items: center
+    gap: 14px
+    padding: 9px 12px
+    border-radius: 15px
+    border: 1px solid rgba(186, 218, 255, 0.18)
+    background: linear-gradient(135deg, rgba(165, 208, 255, 0.065) 0%, rgba(12, 28, 70, 0.38) 100%)
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16)
+    transition: border-color 0.18s ease, background 0.18s ease
+
+    &:hover
+        border-color: rgba(196, 226, 255, 0.36)
+        background: linear-gradient(135deg, rgba(175, 216, 255, 0.1) 0%, rgba(16, 36, 86, 0.46) 100%)
+
+    &.disabled
+        opacity: 0.5
+        pointer-events: none
+
+.dk-media-thumb
+    position: relative
+    width: 92px
+    height: 52px
+    border-radius: 10px
+    overflow: hidden
+    border: 1px solid rgba(202, 228, 255, 0.25)
+    background: radial-gradient(circle at 28% 22%, rgba(72, 152, 255, 0.48), rgba(10, 26, 68, 0.92))
+    display: grid
+    place-items: center
+    color: rgba(235, 245, 255, 0.88)
+    flex-shrink: 0
+
+    img
+        position: absolute
+        inset: 0
+        width: 100%
+        height: 100%
+        object-fit: cover
+
+.dk-thumb-fallback
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    font-size: 1rem
+    opacity: 0.88
+
+.dk-media-title-col
+    min-width: 0
+
+.dk-media-title
+    display: block
+    color: #f8fbff
+    font-size: 0.88rem
+    font-weight: 600
+    text-decoration: none
+    white-space: nowrap
+    overflow: hidden
+    text-overflow: ellipsis
+
+    &:hover
+        color: #b8d8ff
+
+.dk-media-submeta
+    margin-top: 2px
+    color: rgba(192, 214, 248, 0.62)
+    font-size: 0.72rem
+    white-space: nowrap
+    overflow: hidden
+    text-overflow: ellipsis
+
+.dk-media-badges
+    display: flex
+    align-items: center
+    gap: 6px
+    flex-wrap: nowrap
+
+.dk-badge-pill
+    display: inline-flex
+    align-items: center
+    padding: 3px 9px
+    border-radius: 8px
+    border: 1px solid rgba(186, 218, 255, 0.22)
+    background: rgba(160, 204, 255, 0.08)
+    color: rgba(232, 243, 255, 0.88)
+    font-size: 0.72rem
+    font-weight: 600
+    white-space: nowrap
+
+.dk-size-text
+    color: rgba(212, 229, 255, 0.78)
+    font-size: 0.78rem
+    font-weight: 500
+    margin-left: 6px
+    white-space: nowrap
+
+.dk-media-status
+    display: flex
+    flex-direction: column
+    justify-content: center
+    gap: 4px
+    min-width: 140px
+
+.dk-status-ok
+    display: inline-flex
+    align-items: center
+    gap: 6px
+    color: var(--dk-success)
+    font-size: 0.8rem
+    font-weight: 600
+    white-space: nowrap
+
+.dk-status-err
+    display: inline-flex
+    align-items: center
+    gap: 6px
+    padding: 0
+    border: 0
+    background: transparent
+    color: var(--dk-danger)
+    font-size: 0.8rem
+    font-weight: 600
+    white-space: nowrap
+    cursor: pointer
+
+.dk-status-prog-line
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 8px
+    color: rgba(226, 240, 255, 0.9)
+    font-size: 0.76rem
+    font-weight: 550
+
+.dk-progress-track
+    width: 100%
+    height: 6px
+    border-radius: 999px
+    background: rgba(180, 214, 255, 0.14)
+    overflow: hidden
+
+.dk-progress-fill
+    height: 100%
+    border-radius: 999px
+    background: linear-gradient(90deg, #2d7dff 0%, #66c4ff 100%)
+    box-shadow: 0 0 12px rgba(72, 168, 255, 0.65)
+    transition: width 0.25s ease
+
+    &.indeterminate
+        width: 45% !important
+        animation: dk-progress-slide 1.5s ease-in-out infinite
+
+@keyframes dk-progress-slide
+    0%
+        transform: translateX(-100%)
+    100%
+        transform: translateX(240%)
+
+.dk-media-actions
+    display: flex
+    align-items: center
+    justify-content: flex-end
+    gap: 7px
+
+.dk-icon-btn
+    display: inline-grid
+    place-items: center
+    width: 34px
+    height: 34px
+    padding: 0
+    border-radius: 10px
+    border: 1px solid rgba(186, 218, 255, 0.24)
+    background: linear-gradient(180deg, rgba(162, 206, 255, 0.11), rgba(14, 34, 84, 0.45))
+    color: rgba(236, 245, 255, 0.92)
+    text-decoration: none
+    font-size: 0.78rem
+    transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease
+
+    &:hover
+        color: #ffffff
+        border-color: rgba(206, 232, 255, 0.5)
+        background: linear-gradient(180deg, rgba(178, 218, 255, 0.2), rgba(24, 56, 130, 0.56))
+        transform: translateY(-1px)
+
+.dk-error-box
+    grid-column: 1 / -1
+    margin-top: 4px
+    padding: 10px 12px
+    border-radius: 11px
+    border: 1px solid rgba(251, 113, 133, 0.35)
+    background: rgba(65, 16, 36, 0.52)
+    color: #ffe4e8
+    font-size: 0.78rem
+
+.dk-chapter-row
+    margin-left: 32px
+    grid-template-columns: minmax(180px, 1.8fr) auto auto
+
+.dk-empty-history
+    padding: 18px 14px
+    border-radius: 14px
+    border: 1px dashed rgba(180, 214, 255, 0.2)
+    background: rgba(10, 24, 62, 0.26)
+    color: var(--dk-ink-muted)
+    font-size: 0.82rem
+    text-align: center
+
+/* Minimal Footer */
+.dk-footer
+    position: relative
+    z-index: 1
+    display: flex
+    flex-direction: column
+    align-items: center
+    gap: 8px
+    padding: 18px 16px 24px
+
+.dk-footer-pill
+    @include dk-optical-glass(999px, 0.10, 0.22, 0.36, 16px)
+    display: inline-flex
+    flex-wrap: wrap
+    align-items: center
+    justify-content: center
+    gap: 10px
+    padding: 7px 18px
+    font-size: 0.74rem
+    color: rgba(214, 230, 255, 0.8)
+
+.footer-content
+    position: relative
+    z-index: 4
+    display: inline-flex
+    flex-wrap: wrap
+    align-items: center
+    justify-content: center
+    gap: 10px
+
+.dk-footer-sep
+    color: rgba(180, 212, 255, 0.36)
 
 .dk-footer .version-item
     display: inline-flex
     align-items: center
-    gap: 8px
+    gap: 6px
 
 .dk-footer .version-label
-    color: rgba(211,228,255,.48)
-    font-size: .68rem
+    color: rgba(188, 212, 248, 0.58)
+    font-size: 0.68rem
     text-transform: uppercase
-    letter-spacing: .08em
+    letter-spacing: 0.08em
 
 .dk-footer .version-value
-    padding: 5px 9px
-    border: 1px solid rgba(221,237,255,.28)
-    border-radius: 9px
-    color: #f1f6ff
-    background: rgba(174,202,247,.09)
+    color: #f4f8ff
+    font-weight: 600
 
 .dk-footer .github-link
-    color: rgba(240,247,255,.88)
+    color: rgba(226, 239, 255, 0.86)
     text-decoration: none
 
+    &:hover
+        color: #ffffff
+        text-decoration: underline
+
 .dk-creator-credit
-    padding: 5px 16px 24px
-    color: rgba(225,237,255,.72)
-    font-size: .86rem
+    color: rgba(196, 216, 248, 0.72)
+    font-size: 0.76rem
     text-align: center
 
-.dk-creator-credit strong
-    color: #bfe0ff
-    font-weight: 750
+    strong
+        color: #7cc0ff
+        font-weight: 650
 
+/* Global Bootstrap / ng-select / Modal Glass Alignment */
+.dk-page-shell, .modal-content, .dropdown-menu, .popover
+    .form-control, .form-select, .input-group-text, .ng-select-container
+        min-height: 38px
+        color: #f4f8ff !important
+        border-color: rgba(186, 218, 255, 0.26) !important
+        background-color: rgba(12, 28, 72, 0.62) !important
+
+    .form-control::placeholder
+        color: rgba(200, 220, 250, 0.56)
+
+    .form-select option
+        background: #0d1d48
+        color: #f4f8ff
+
+    .form-check-label, label
+        color: rgba(235, 244, 255, 0.9)
+
+    .form-check-input
+        border-color: rgba(186, 218, 255, 0.45)
+        background-color: rgba(18, 42, 98, 0.45)
+
+        &:checked
+            border-color: #6cb8ff
+            background-color: #2b7bf0
+
+.modal-content
+    border: 1px solid rgba(186, 218, 255, 0.34)
+    border-radius: 20px
+    background: rgba(9, 22, 58, 0.9)
+    backdrop-filter: blur(22px) saturate(1.5)
+    color: #f5f9ff
+
+.modal-header, .modal-footer
+    border-color: rgba(186, 218, 255, 0.16)
+
+.btn-close
+    filter: invert(1) grayscale(100%) brightness(180%)
+
+.dropdown-menu
+    border: 1px solid rgba(186, 218, 255, 0.3)
+    border-radius: 13px
+    background: rgba(10, 24, 62, 0.94)
+    backdrop-filter: blur(18px)
+    padding: 5px
+
+.dropdown-item
+    border-radius: 9px
+    color: #f2f7ff
+    font-size: 0.82rem
+
+    &:hover, &:focus, &.active
+        color: #ffffff
+        background: rgba(58, 142, 255, 0.28)
+
+.ng-select
+    flex: 1
+
+    .ng-dropdown-panel
+        border-color: rgba(186, 218, 255, 0.3)
+        background: rgba(10, 24, 62, 0.96)
+
+        .ng-option
+            color: #eef5ff
+            background: transparent
+
+            &.ng-option-marked
+                background: rgba(58, 142, 255, 0.28)
+
+/* Tablet & Mobile Responsive */
 @media (max-width: 991.98px)
     .dk-hero
-        min-height: 430px
-        padding: 38px
-    .dk-hero h1
-        font-size: clamp(3.6rem, 7vw, 5.2rem)
+        padding: 26px 28px
+        min-height: 210px
+
     .dk-glass-tile
-        width: 205px
-        height: 250px
-    .dk-tile-back
-        left: 0
-    .dk-tile-front
-        right: 0
-    .dk-download-panel
-        width: min(86%, 900px)
+        width: 128px
+        height: 134px
+        padding: 18px 10px 14px
+
+    .dk-studio
+        grid-template-columns: 1fr
+
+    .dk-media-row
+        grid-template-columns: 82px minmax(160px, 1fr) auto auto
+
+    .dk-media-badges
+        grid-column: 2 / 4
 
 @media (max-width: 767.98px)
-    body
-        background-attachment: scroll
-    .dk-topbar
-        padding: 10px 16px
-    .dk-shell
-        width: calc(100% - 28px)
-        padding-top: 0
+    .dk-page-shell
+        width: calc(100% - 24px)
+        padding: 14px 0 18px
+
     .dk-hero
         grid-template-columns: 1fr
-        min-height: 0
-        padding: 28px 24px 48px
-        border-radius: 25px
-    .dk-hero:before
-        display: none
-    .dk-hero-copy
-        padding-right: 0
-    .dk-hero h1
-        margin-top: 20px
-        font-size: clamp(3.35rem, 14vw, 5rem)
-    .dk-hero-subtitle
-        max-width: 390px
-        font-size: .95rem
-    .dk-type-line
-        margin-top: 20px
-        font-size: .78rem
-    .dk-hero-start-card
-        margin-top: 18px
-    .dk-hero-art
-        min-height: 260px
-        margin: 12px -8px 0
-    .dk-glass-tile
-        width: 158px
-        height: 195px
-        padding: 16px
+        padding: 24px 20px 26px
+        gap: 20px
         border-radius: 22px
-    .dk-tile-back
-        top: 24px
-        left: 7%
-    .dk-tile-front
-        top: 8px
-        right: 7%
-    .dk-tile-wave
-        font-size: 4.2rem
-    .dk-play-symbol
-        width: 64px
-        height: 64px
-    .dk-float-chip
-        right: 0
-        bottom: -3px
-        padding: 9px 12px
-        font-size: .68rem
-    .dk-hero-index
-        right: 20px
-        bottom: 17px
-        font-size: .56rem
-    .dk-download-panel
-        width: 100%
-        margin: 14px auto 22px
-        padding: 15px 13px 12px
+
+    .dk-hero-tiles
+        justify-content: center
+        padding: 4px 0 6px
+
+    .dk-glass-tile
+        width: 132px
+        height: 136px
         border-radius: 20px
-    .dk-download-panel .dk-options-row
-        padding: 6px
-    .dk-download-panel .dk-options-row > div
-        flex: 0 0 50%
-        width: 50%
+
+    .dk-studio-intro, .dk-studio-controls
+        border-radius: 18px
+        padding: 16px
+
+    .dk-url-row
+        flex-direction: column
+        align-items: stretch
+
+    .dk-action-cluster, .dk-scan-split
+        width: 100%
+
+    .dk-scan-btn
+        flex: 1 1 auto
+        justify-content: center
+
+    .dk-advanced-pill
+        margin-left: 0
+
     app-completed-section
-        margin: 18px 0
-        padding: 16px 12px 10px
-        border-radius: 19px
-    app-completed-section .overflow-auto
-        max-height: 300px
-    app-completed-section .table
-        min-width: 760px
-    .dk-footer .footer-content
-        gap: 8px 12px
+        padding: 16px 14px
+        border-radius: 20px
+
+    .dk-media-list
+        min-width: 580px
+
+    .dk-media-row
+        grid-template-columns: 80px minmax(150px, 1.5fr) auto 125px auto
 
 @media (prefers-reduced-motion: reduce)
-    *, *:before, *:after
+    *, *::before, *::after
         scroll-behavior: auto !important
-        animation-duration: .01ms !important
+        animation-duration: 0.01ms !important
         animation-iteration-count: 1 !important
-        transition-duration: .01ms !important
+        transition-duration: 0.01ms !important

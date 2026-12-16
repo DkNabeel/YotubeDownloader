@@ -1,80 +1,261 @@
-<div class="metube-section-header">
-  <button type="button" class="metube-section-toggle" (click)="toggleCollapsed()" [attr.aria-expanded]="!collapsed">
-    <span>Recent downloads</span>
-    <fa-icon [icon]="collapsed ? faChevronRight : faChevronDown" class="metube-section-chevron" />
-  </button>
-</div>
-@if (!collapsed) {
-  @if (hasFailedDone) {
-    <div class="dk-history-actions">
-      <button type="button" class="dk-retry-button" (click)="retryFailedDownloads()">
-        <fa-icon [icon]="faRedoAlt" /> Retry failed
+<div class="dk-history-shell">
+  <div class="dk-history-head">
+    <button type="button" class="dk-history-title-btn" (click)="toggleCollapsed()" [attr.aria-expanded]="!collapsed">
+      <span class="dk-history-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v11" />
+          <path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
+          <path d="M4 17.5v1.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5" />
+        </svg>
+      </span>
+      <span class="dk-history-heading">
+        <strong>Recent Downloads</strong>
+        <span>Your downloaded media, ready anytime.</span>
+      </span>
+    </button>
+
+    <div class="dk-history-head-right">
+      @if (hasFailedDone) {
+        <button type="button" class="dk-retry-failed-btn" (click)="retryFailedDownloads()">
+          <fa-icon [icon]="faRedoAlt" size="sm" />
+          <span>Retry Failed</span>
+        </button>
+      }
+      <button type="button" class="dk-icon-btn dk-history-collapse-btn"
+        (click)="toggleCollapsed()"
+        [attr.aria-expanded]="!collapsed"
+        aria-label="Toggle Recent Downloads">
+        <fa-icon [icon]="collapsed ? faChevronRight : faChevronDown" size="xs" />
       </button>
     </div>
-  }
-  <div class="overflow-auto">
-    <table class="table">
-      <thead>
-        <tr>
-          <th scope="col">Video</th>
-          <th scope="col">Type</th>
-          <th scope="col">Quality</th>
-          <th scope="col">Codec / Format</th>
-          <th scope="col">File Size</th>
-          <th scope="col">Downloaded</th>
-          <th scope="col" style="width: 8rem;"></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (entry of cachedSortedDone; track entry[0]) {
-          <tr [class.disabled]='entry[1].deleting'>
-            <td>
-              <div style="display: inline-block; width: 1.5rem;">
-                @if (entry[1].status === 'finished') {
-                  <fa-icon [icon]="faCheckCircle" class="text-success" />
+  </div>
+
+  @if (!collapsed) {
+    <div class="dk-media-scroll">
+      @if (downloads.queue.size === 0 && cachedSortedDone.length === 0) {
+        <div class="dk-empty-history">
+          No downloads in this session yet. Paste a link above to scan or download media.
+        </div>
+      } @else {
+        <div class="dk-media-list">
+          @for (item of downloads.queue | keyvalue: asIsOrder; track item.key) {
+            <div class="dk-media-row" [class.disabled]="item.value.deleting">
+              <div class="dk-media-thumb">
+                <span class="dk-thumb-fallback" aria-hidden="true">
+                  <fa-icon [icon]="item.value.download_type === 'audio' ? faMusic : faFilm" />
+                </span>
+                @if (thumbnailUrl(item.key, item.value); as thumb) {
+                  <img [src]="thumb" [alt]="item.value.title" (error)="markThumbBroken(item.key)">
                 }
-                @if (entry[1].status === 'error') {
-                  <button type="button" class="btn btn-link p-0"
+              </div>
+
+              <div class="dk-media-title-col">
+                <span class="dk-media-title" [title]="item.value.filename || item.value.title">
+                  {{ item.value.title }}
+                </span>
+                <div class="dk-media-submeta">
+                  @if (item.value.speed) {
+                    {{ item.value.speed | speed }}
+                  }
+                  @if (item.value.eta) {
+                    · ETA {{ item.value.eta | eta }}
+                  }
+                  @if (!item.value.speed && !item.value.eta) {
+                    {{ downloadTypeLabel(item.value) }}
+                  }
+                </div>
+              </div>
+
+              <div class="dk-media-badges">
+                @if (formatLabel(item.value); as fmt) {
+                  @if (fmt !== '-') {
+                    <span class="dk-badge-pill">{{ fmt }}</span>
+                  }
+                }
+                @if (formatQualityLabel(item.value); as qual) {
+                  @if (qual && qual !== '-') {
+                    <span class="dk-badge-pill">{{ qual }}</span>
+                  }
+                }
+                @if (item.value.size) {
+                  <span class="dk-size-text">{{ item.value.size | fileSize }}</span>
+                }
+              </div>
+
+              <div class="dk-media-status">
+                @if (item.value.status === 'scheduled') {
+                  <span class="dk-status-prog-line">Scheduled</span>
+                } @else if (item.value.status === 'queued') {
+                  <span class="dk-status-prog-line">Queued</span>
+                } @else if (item.value.status === 'pending') {
+                  <span class="dk-status-prog-line">Pending</span>
+                } @else {
+                  <div class="dk-status-prog-line">
+                    <span>{{ isIndeterminate(item.value) ? (item.value.status === 'postprocessing' ? 'Processing' : 'Preparing') : 'Downloading' }}</span>
+                    @if (!isIndeterminate(item.value)) {
+                      <span>{{ item.value.percent | number:'1.0-0' }}%</span>
+                    }
+                  </div>
+                  <div class="dk-progress-track">
+                    <div class="dk-progress-fill"
+                      [class.indeterminate]="isIndeterminate(item.value)"
+                      [style.width.%]="isIndeterminate(item.value) ? 100 : item.value.percent"></div>
+                  </div>
+                }
+              </div>
+
+              <div class="dk-media-actions">
+                @if (item.value.status === 'pending' || item.value.status === 'scheduled') {
+                  <button type="button" class="dk-icon-btn"
+                    [attr.aria-label]="'Start download for ' + item.value.title"
+                    ngbTooltip="Start download"
+                    (click)="startQueueDownload(item.key)">
+                    <fa-icon [icon]="faPlay" />
+                  </button>
+                }
+                <button type="button" class="dk-icon-btn"
+                  [attr.aria-label]="'Cancel ' + item.value.title"
+                  ngbTooltip="Cancel"
+                  (click)="cancelQueueDownload(item.key)">
+                  <fa-icon [icon]="faTimes" />
+                </button>
+              </div>
+            </div>
+          }
+
+          @for (entry of cachedSortedDone; track entry[0]) {
+            <div class="dk-media-row" [class.disabled]="entry[1].deleting">
+              <div class="dk-media-thumb">
+                <span class="dk-thumb-fallback" aria-hidden="true">
+                  <fa-icon [icon]="entry[1].download_type === 'audio' ? faMusic : faFilm" />
+                </span>
+                @if (thumbnailUrl(entry[0], entry[1]); as thumb) {
+                  <img [src]="thumb" [alt]="entry[1].title" (error)="markThumbBroken(entry[0])">
+                }
+              </div>
+
+              <div class="dk-media-title-col">
+                @if (entry[1].filename) {
+                  <a class="dk-media-title"
+                    [href]="buildDownloadLink(entry[1])"
+                    target="_blank"
+                    [ngbTooltip]="buildResultItemTooltip(entry[1])">
+                    {{ entry[1].title }}
+                  </a>
+                } @else if (entry[1].status === 'error') {
+                  <button type="button"
+                    class="dk-media-title border-0 bg-transparent p-0 text-start w-100"
+                    (click)="toggleErrorDetail(entry[0])">
+                    {{ entry[1].title }}
+                  </button>
+                } @else {
+                  <span class="dk-media-title">{{ entry[1].title }}</span>
+                }
+                <div class="dk-media-submeta">
+                  @if (entry[1].timestamp) {
+                    {{ entry[1].timestamp / 1000000 | date:'yyyy-MM-dd HH:mm' }}
+                  } @else {
+                    {{ downloadTypeLabel(entry[1]) }}
+                  }
+                </div>
+              </div>
+
+              <div class="dk-media-badges">
+                @if (formatLabel(entry[1]); as fmt) {
+                  @if (fmt !== '-') {
+                    <span class="dk-badge-pill">{{ fmt }}</span>
+                  }
+                }
+                @if (formatQualityLabel(entry[1]); as qual) {
+                  @if (qual && qual !== '-') {
+                    <span class="dk-badge-pill">{{ qual }}</span>
+                  }
+                }
+                @if (entry[1].size) {
+                  <span class="dk-size-text">{{ entry[1].size | fileSize }}</span>
+                }
+              </div>
+
+              <div class="dk-media-status">
+                @if (entry[1].status === 'finished') {
+                  <span class="dk-status-ok">
+                    <fa-icon [icon]="faCheckCircle" />
+                    <span>Completed</span>
+                  </span>
+                } @else if (entry[1].status === 'error') {
+                  <button type="button" class="dk-status-err"
                     (click)="toggleErrorDetail(entry[0])"
                     [attr.aria-label]="'Toggle error details for ' + entry[1].title"
                     [attr.aria-expanded]="isErrorExpanded(entry[0])">
-                    <fa-icon [icon]="faTimesCircle" class="text-danger" />
+                    <fa-icon [icon]="faTimesCircle" />
+                    <span>Failed · Details</span>
                   </button>
                 }
               </div>
-              <span ngbTooltip="{{buildResultItemTooltip(entry[1])}}">@if (!!entry[1].filename) {
-                <a href="{{buildDownloadLink(entry[1])}}" target="_blank">{{ entry[1].title }}</a>
-              } @else {
-                @if (entry[1].status === 'error') {
-                  <button type="button" class="btn btn-link p-0 text-start align-baseline" (click)="toggleErrorDetail(entry[0])">
-                    {{entry[1].title}}
-                    @if (!isErrorExpanded(entry[0])) {
-                      <small class="text-danger ms-2">
-                        <fa-icon [icon]="faChevronRight" size="xs" class="me-1" />Click for details
-                      </small>
-                    }
-                  </button>
-                } @else {
-                  <span>{{entry[1].title}}</span>
+
+              <div class="dk-media-actions">
+                @if (entry[1].filename) {
+                  <a [href]="buildDownloadLink(entry[1])" target="_blank"
+                    class="dk-icon-btn"
+                    [attr.aria-label]="'Play or open ' + entry[1].title"
+                    ngbTooltip="Open media">
+                    <fa-icon [icon]="faPlay" />
+                  </a>
+                  <a [href]="buildDownloadLink(entry[1])" [attr.download]="entry[1].filename"
+                    class="dk-icon-btn"
+                    [attr.aria-label]="'Download ' + entry[1].title"
+                    ngbTooltip="Save file">
+                    <fa-icon [icon]="faFolderOpen" />
+                  </a>
                 }
-              }</span>
+                @if (entry[1].status === 'error') {
+                  <button type="button" class="dk-icon-btn"
+                    [attr.aria-label]="'Retry download for ' + entry[1].title"
+                    ngbTooltip="Retry"
+                    (click)="retryDownload(entry[0], entry[1])">
+                    <fa-icon [icon]="faRedoAlt" />
+                  </button>
+                }
+                <div ngbDropdown placement="bottom-end" container="body">
+                  <button type="button" class="dk-icon-btn" ngbDropdownToggle
+                    [attr.aria-label]="'More actions for ' + entry[1].title">
+                    <fa-icon [icon]="faEllipsisH" />
+                  </button>
+                  <div ngbDropdownMenu>
+                    @if (canShareDownloads() && entry[1].filename) {
+                      <button type="button" ngbDropdownItem (click)="shareDownload(entry[1])">
+                        <fa-icon [icon]="faShareNodes" class="me-2" /> Share file
+                      </button>
+                    }
+                    @if (entry[1].status === 'error') {
+                      <button type="button" ngbDropdownItem (click)="toggleErrorDetail(entry[0])">
+                        <fa-icon [icon]="faChevronDown" class="me-2" /> {{ isErrorExpanded(entry[0]) ? 'Hide error' : 'Show error' }}
+                      </button>
+                    }
+                    <button type="button" ngbDropdownItem (click)="delDownload(entry[0])">
+                      <fa-icon [icon]="faTrashAlt" class="me-2" /> Remove
+                    </button>
+                  </div>
+                </div>
+              </div>
+
               @if (entry[1].status === 'error' && isErrorExpanded(entry[0])) {
-                <div class="alert alert-danger py-2 px-3 mt-2 mb-0 small" style="border-left: 4px solid var(--bs-danger);">
-                  <div class="d-flex justify-content-between align-items-start">
-                    <div class="flex-grow-1">
+                <div class="dk-error-box">
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div class="flex-grow-1 min-w-0">
                       @if (entry[1].msg) {
-                        <div class="mb-1"><strong>Message:</strong> {{entry[1].msg}}</div>
+                        <div class="mb-1"><strong>Message:</strong> {{ entry[1].msg }}</div>
                       }
                       @if (entry[1].error) {
-                        <div class="mb-1"><strong>Error:</strong> {{entry[1].error}}</div>
+                        <div class="mb-1"><strong>Error:</strong> {{ entry[1].error }}</div>
                       }
-                      <div class="text-muted" style="word-break: break-all;"><strong>URL:</strong> {{entry[1].url}}</div>
+                      <div class="opacity-75 text-break"><strong>URL:</strong> {{ entry[1].url }}</div>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline-danger ms-2 flex-shrink-0"
+                    <button type="button" class="dk-icon-btn flex-shrink-0"
                       (click)="copyErrorMessage(entry[0], entry[1]); $event.stopPropagation()"
-                      ngbTooltip="Copy error details to clipboard">
+                      ngbTooltip="Copy error details">
                       @if (lastCopiedErrorId === entry[0]) {
-                        <span class="text-success">Copied!</span>
+                        <fa-icon [icon]="faCheckCircle" class="text-success" />
                       } @else {
                         <fa-icon [icon]="faCopy" />
                       }
@@ -82,62 +263,39 @@
                   </div>
                 </div>
               }
-            </td>
-            <td class="text-nowrap">
-              {{ downloadTypeLabel(entry[1]) }}
-            </td>
-            <td class="text-nowrap">
-              {{ formatQualityLabel(entry[1]) }}
-            </td>
-            <td class="text-nowrap">
-              {{ formatCodecLabel(entry[1]) }}
-            </td>
-            <td>
-              @if (entry[1].size) {
-                <span>{{ entry[1].size | fileSize }}</span>
-              }
-            </td>
-            <td class="text-nowrap">
-              @if (entry[1].timestamp) {
-                <span>{{ entry[1].timestamp / 1000000 | date:'yyyy-MM-dd HH:mm' }}</span>
-              }
-            </td>
-            <td class="text-end">
-              @if (entry[1].status === 'error') {
-                <button type="button" class="dk-retry-button" [attr.aria-label]="'Retry download for ' + entry[1].title" (click)="retryDownload(entry[0], entry[1])"><fa-icon [icon]="faRedoAlt" /> Retry</button>
-              }
-            </td>
-          </tr>
-        @if (entry[1].chapter_files && entry[1].chapter_files.length > 0) {
-          @for (chapterFile of entry[1].chapter_files; track chapterFile.filename) {
-            <tr [class.disabled]='entry[1].deleting'>
-              <td>
-                <div style="padding-left: 1rem;">
-              <fa-icon [icon]="faCheckCircle" class="text-success me-2" />
-              <a href="{{buildChapterDownloadLink(entry[1], chapterFile.filename)}}" target="_blank" [attr.aria-label]="'Open chapter file ' + getChapterFileName(chapterFile.filename)">{{
-                getChapterFileName(chapterFile.filename) }}</a>
             </div>
-          </td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td>
-            @if (chapterFile.size) {
-            <span>{{ chapterFile.size | fileSize }}</span>
+
+            @if (entry[1].chapter_files && entry[1].chapter_files.length > 0) {
+              @for (chapterFile of entry[1].chapter_files; track chapterFile.filename) {
+                <div class="dk-media-row dk-chapter-row" [class.disabled]="entry[1].deleting">
+                  <div class="dk-media-title-col">
+                    <a class="dk-media-title"
+                      [href]="buildChapterDownloadLink(entry[1], chapterFile.filename)"
+                      target="_blank"
+                      [attr.aria-label]="'Open chapter file ' + getChapterFileName(chapterFile.filename)">
+                      <fa-icon [icon]="faCheckCircle" class="text-success me-2" />
+                      {{ getChapterFileName(chapterFile.filename) }}
+                    </a>
+                  </div>
+                  <div class="dk-media-badges">
+                    @if (chapterFile.size) {
+                      <span class="dk-size-text">{{ chapterFile.size | fileSize }}</span>
+                    }
+                  </div>
+                  <div class="dk-media-actions">
+                    <a [href]="buildChapterDownloadLink(entry[1], chapterFile.filename)"
+                      [attr.download]="getChapterFileName(chapterFile.filename)"
+                      [attr.aria-label]="'Download chapter file ' + getChapterFileName(chapterFile.filename)"
+                      class="dk-icon-btn">
+                      <fa-icon [icon]="faDownload" />
+                    </a>
+                  </div>
+                </div>
+              }
             }
-          </td>
-          <td></td>
-          <td>
-            <div class="d-flex">
-              <a href="{{buildChapterDownloadLink(entry[1], chapterFile.filename)}}" download [attr.aria-label]="'Download chapter file ' + getChapterFileName(chapterFile.filename)"
-                class="btn btn-link"><fa-icon [icon]="faDownload" /></a>
-            </div>
-          </td>
-        </tr>
-        }
+          }
+        </div>
       }
-    }
-      </tbody>
-    </table>
-  </div>
-}
+    </div>
+  }
+</div>
