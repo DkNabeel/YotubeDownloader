@@ -1,7 +1,9 @@
 <svg class="dk-filter-defs" aria-hidden="true" focusable="false">
-  <filter id="dk-edge-wave" x="-12%" y="-12%" width="124%" height="124%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.018 0.045" numOctaves="1" seed="8" result="edgeNoise" />
-    <feDisplacementMap in="SourceGraphic" in2="edgeNoise" scale="4" xChannelSelector="R" yChannelSelector="G" />
+  <filter id="dk-liquid-refraction" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="glassNoise">
+      <animate attributeName="baseFrequency" values="0.012 0.018;0.014 0.016;0.012 0.018" dur="18s" repeatCount="indefinite" />
+    </feTurbulence>
+    <feDisplacementMap id="dk-refraction-map" in="SourceGraphic" in2="glassNoise" scale="12" xChannelSelector="R" yChannelSelector="G" />
   </filter>
 </svg>
 
@@ -23,6 +25,10 @@
         <span class="dk-type-prefix">Your next download:</span>
         <span class="dk-type-words"><span>Paste a link.</span><span>Pick your quality.</span><span>Save it your way.</span></span>
       </div>
+      <div class="dk-hero-start-card">
+        <span class="dk-section-kicker">THE DOWNLOAD STUDIO</span>
+        <h2 id="dk-download-title">Start with a link<span>.</span></h2>
+      </div>
     </div>
     <div class="dk-hero-art" aria-hidden="true">
       <div class="dk-orbit dk-orbit-one"></div>
@@ -34,10 +40,6 @@
     <div class="dk-hero-index">01 <span>/</span> DOWNLOAD STUDIO</div>
   </section>
   <section class="dk-download-panel" aria-labelledby="dk-download-title">
-    <div class="dk-section-heading">
-      <div><span class="dk-section-kicker">THE DOWNLOAD STUDIO</span><h2 id="dk-download-title">Start with a link<span>.</span></h2></div>
-      <span class="dk-section-note">Fast. Flexible. Yours.</span>
-    </div>
     <form #f="ngForm">
       <div class="container add-url-box">
       <!-- Main URL Input with Download Button -->
