@@ -516,28 +516,16 @@
 
 <footer class="footer navbar-dark bg-dark py-3 mt-5 dk-footer">
   <div class="container text-center">
-    @if (ytDlpVersion && metubeVersion) {
+    @if (metubeVersion) {
       <div class="footer-content">
-        <div class="version-item">
-          <span class="version-label">yt-dlp</span>
-          <span class="version-value">{{ytDlpVersion}}</span>
-        </div>
         <div class="version-item">
           <span class="version-label">App</span>
           <span class="version-value">{{metubeVersion}}</span>
         </div>
-        @if (ytDlpOptionsUpdateTime) {
-          <div class="version-item">
-            <span class="version-label">yt-dlp-options</span>
-            <span class="version-value">{{ytDlpOptionsUpdateTime}}</span>
-          </div>
-        }
         <a href="assets/LICENSE" target="_blank" rel="noopener noreferrer" class="github-link">
           <span>AGPL-3.0 License</span>
         </a>
-      </div>
-    }
-  </div>
+      </div>  </div>
 </footer>
 
 <div class="dk-creator-credit" aria-label="Developer credit">
