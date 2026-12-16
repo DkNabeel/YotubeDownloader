@@ -27,12 +27,13 @@
     </div>
     <div class="dk-hero-index">01 <span>/</span> DOWNLOAD STUDIO</div>
   </section>
-  <div class="dk-section-heading">
-    <div><span class="dk-section-kicker">THE DOWNLOAD STUDIO</span><h2>Start with a link<span>.</span></h2></div>
-    <span class="dk-section-note">Fast. Flexible. Yours.</span>
-  </div>
-  <form #f="ngForm">
-    <div class="container add-url-box">
+  <section class="dk-download-panel" aria-labelledby="dk-download-title">
+    <div class="dk-section-heading">
+      <div><span class="dk-section-kicker">THE DOWNLOAD STUDIO</span><h2 id="dk-download-title">Start with a link<span>.</span></h2></div>
+      <span class="dk-section-note">Fast. Flexible. Yours.</span>
+    </div>
+    <form #f="ngForm">
+      <div class="container add-url-box">
       <!-- Main URL Input with Download Button -->
       <div class="row mb-4">
         <div class="col">
@@ -493,7 +494,8 @@
         </div>
       </div>
     </div>
-  </form>
+    </form>
+  </section>
 
   @if (downloads.loading) {
     <div class="alert alert-info" role="alert">
