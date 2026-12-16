@@ -1,3 +1,10 @@
+<svg class="dk-filter-defs" aria-hidden="true" focusable="false">
+  <filter id="dk-edge-wave" x="-12%" y="-12%" width="124%" height="124%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.018 0.045" numOctaves="1" seed="8" result="edgeNoise" />
+    <feDisplacementMap in="SourceGraphic" in2="edgeNoise" scale="4" xChannelSelector="R" yChannelSelector="G" />
+  </filter>
+</svg>
+
 <nav class="navbar navbar-expand-md navbar-dark dk-topbar">
   <div class="container-fluid">
     <a class="navbar-brand d-flex align-items-center dk-brand" href="#" aria-label="DKdownloader home">
