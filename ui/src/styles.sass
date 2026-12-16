@@ -1407,3 +1407,323 @@ app-completed-section .table
 @media (prefers-reduced-motion: reduce)
     .dk-brand-mark
         animation: none !important
+
+
+/* DK Liquid Glass — clear material, optical rim and compact layout */
+:root
+    --dk-glass-white: rgba(255,255,255,.085)
+    --dk-glass-edge: rgba(255,255,255,.72)
+    --dk-glass-text: #f8fcff
+
+html, body
+    min-height: 100%
+    background: #082d37
+
+body
+    color: var(--dk-glass-text)
+    background-image: linear-gradient(180deg, rgba(3,20,30,.10), rgba(3,24,34,.18)), url("https://images.unsplash.com/photo-1677501102824-71ce671514aa?auto=format&fit=crop&fm=jpg&q=80&w=2400")
+    background-position: center
+    background-size: cover
+    background-attachment: fixed
+
+.navbar.dk-topbar
+    min-height: 58px
+    padding: 6px max(18px, calc((100vw - 1240px) / 2))
+    background: transparent !important
+    border: 0
+    box-shadow: none
+    backdrop-filter: none !important
+    -webkit-backdrop-filter: none !important
+
+.dk-brand
+    padding: 0
+.dk-brand-capsule
+    position: relative
+    isolation: isolate
+    display: inline-flex
+    align-items: center
+    gap: 10px
+    min-height: 48px
+    padding: 5px 16px 5px 6px
+    overflow: hidden
+    border: 1px solid rgba(255,255,255,.72)
+    border-radius: 16px
+    color: #fff
+    background: linear-gradient(145deg, rgba(255,255,255,.19), rgba(255,255,255,.055))
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.78), inset 0 -1px 0 rgba(255,255,255,.22), 0 7px 24px rgba(0,20,32,.16)
+    backdrop-filter: blur(14px) saturate(175%)
+    -webkit-backdrop-filter: blur(14px) saturate(175%)
+    transition: box-shadow .18s ease, border-color .18s ease
+.dk-brand-mark
+    flex: 0 0 36px
+    width: 36px
+    height: 36px
+    border-radius: 50%
+    animation: dk-bubble-float 5s ease-in-out infinite
+.dk-brand-light
+    color: rgba(255,255,255,.9)
+
+.dk-shell
+    max-width: 1240px
+    padding-top: 8px
+    padding-bottom: 14px
+
+/* Main glass surfaces: clear, not milky/opaque */
+.dk-hero, .dk-download-panel, app-completed-section
+    position: relative
+    isolation: isolate
+    overflow: hidden
+    border: 1px solid var(--dk-glass-edge)
+    background: linear-gradient(135deg, rgba(255,255,255,.13), rgba(225,244,251,.045) 48%, rgba(255,255,255,.095))
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.78), inset 0 -1px 0 rgba(255,255,255,.24), 0 16px 44px rgba(0,18,30,.18)
+    backdrop-filter: blur(12px) saturate(180%)
+    -webkit-backdrop-filter: blur(12px) saturate(180%)
+    transition: border-color .18s ease, box-shadow .18s ease
+
+/* Pointer-driven travelling highlight is clipped to the actual border ring. */
+.dk-hero:before, .dk-download-panel:before, app-completed-section:before, .dk-brand-capsule:before
+    content: ""
+    position: absolute
+    inset: 0
+    z-index: 8
+    padding: 1.5px
+    border-radius: inherit
+    pointer-events: none
+    background: conic-gradient(from var(--edge-angle, 0deg), transparent 0deg 286deg, rgba(255,255,255,.12) 300deg, rgba(255,255,255,.98) 316deg, rgba(205,241,255,.98) 328deg, rgba(255,255,255,.72) 338deg, transparent 354deg 360deg)
+    opacity: .92
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)
+    -webkit-mask-composite: xor
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)
+    mask-composite: exclude
+    transition: background .07s linear, opacity .18s ease
+
+.dk-hero:hover, .dk-download-panel:hover, app-completed-section:hover, .dk-brand-capsule:hover
+    border-color: rgba(255,255,255,.94)
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.28), 0 18px 48px rgba(0,18,30,.22)
+
+.dk-hero
+    grid-template-columns: 1.02fr .98fr
+    align-items: center
+    min-height: 330px
+    padding: 28px clamp(28px, 4vw, 50px)
+    border-radius: 28px
+    background: linear-gradient(118deg, rgba(255,255,255,.15), rgba(225,244,251,.045) 55%, rgba(255,255,255,.09))
+.dk-hero-copy
+    max-width: 590px
+.dk-hero h1
+    margin: 14px 0 12px
+    font-size: clamp(3.2rem, 5.6vw, 5.2rem)
+    line-height: .96
+    text-shadow: 0 2px 12px rgba(0,24,38,.32)
+.dk-hero h1 span
+    color: rgba(236,246,255,.96)
+.dk-hero-subtitle, .dk-type-prefix, .dk-type-words, .dk-eyebrow, .dk-hero-index
+    color: #fff
+    text-shadow: 0 1px 8px rgba(0,20,34,.42)
+.dk-hero-art
+    display: block
+    min-height: 250px
+.dk-glass-tile
+    border: 1px solid rgba(255,255,255,.78)
+    background: linear-gradient(145deg, rgba(255,255,255,.19), rgba(224,244,252,.055) 58%, rgba(255,255,255,.12))
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.76), inset 0 -1px 0 rgba(255,255,255,.2), 0 12px 30px rgba(0,20,34,.18)
+    backdrop-filter: blur(10px) saturate(175%)
+    -webkit-backdrop-filter: blur(10px) saturate(175%)
+    transition: transform .5s cubic-bezier(.2,.8,.2,1), border-color .2s ease, box-shadow .2s ease
+.dk-hero-art:hover .dk-glass-tile
+    border-color: rgba(255,255,255,.96)
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 18px 38px rgba(0,20,34,.22)
+.dk-tile-kicker, .dk-tile-caption
+    color: #fff
+    text-shadow: 0 1px 6px rgba(0,20,34,.5)
+
+/* Compact studio: the heading, URL and format selectors occupy one tidy glass card. */
+.dk-download-panel
+    width: min(88%, 1040px)
+    margin: 14px auto 0
+    padding: 14px 17px 16px
+    border-radius: 22px
+.dk-section-heading
+    margin: 0 0 10px
+.dk-section-heading h2
+    margin: 2px 0 0
+    font-size: clamp(1.35rem, 2vw, 1.7rem)
+.dk-section-note
+    display: none
+.dk-download-panel form
+    position: relative
+    z-index: 2
+.dk-shell .add-url-box
+    width: 100%
+    max-width: none
+    margin: 0
+    padding: 0
+    border: 0
+    border-radius: 0
+    background: transparent
+    box-shadow: none
+    backdrop-filter: none
+    -webkit-backdrop-filter: none
+.dk-shell .add-url-box:before, .dk-shell .add-url-box:after
+    display: none
+.dk-url-row
+    margin: 0 0 8px !important
+    padding: 0
+    border: 0
+    background: transparent
+    box-shadow: none
+.dk-options-row
+    margin: 0 !important
+    padding: 8px
+    border: 1px solid rgba(255,255,255,.68)
+    border-radius: 15px
+    background: linear-gradient(135deg, rgba(255,255,255,.13), rgba(225,244,251,.045))
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.56), inset 0 -1px 0 rgba(255,255,255,.15)
+    backdrop-filter: blur(8px) saturate(170%)
+    -webkit-backdrop-filter: blur(8px) saturate(170%)
+.dk-shell .input-group.input-group-lg
+    border: 1px solid rgba(255,255,255,.78)
+    border-radius: 14px
+    overflow: hidden
+    background: rgba(255,255,255,.095)
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.62), 0 5px 18px rgba(0,18,30,.12)
+.dk-shell .form-control, .dk-shell .form-select, .dk-shell .input-group-text, .dk-shell .ng-select-container
+    min-height: 42px
+    color: #fff !important
+    background: rgba(255,255,255,.105) !important
+    border-color: rgba(255,255,255,.58) !important
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.28)
+    backdrop-filter: blur(8px) saturate(165%)
+    -webkit-backdrop-filter: blur(8px) saturate(165%)
+.dk-shell .form-control::placeholder
+    color: rgba(255,255,255,.88)
+.dk-shell .input-group-text
+    color: #fff !important
+.dk-shell .form-select option
+    color: #173040
+    background: #f4fbff
+.dk-shell .btn-primary
+    min-height: 42px
+    color: #fff
+    border: 1px solid rgba(255,255,255,.88)
+    background: linear-gradient(135deg, rgba(213,199,255,.92), rgba(177,158,244,.86))
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 5px 16px rgba(95,78,160,.2)
+    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease
+.dk-shell .btn-primary:hover:not(:disabled)
+    filter: brightness(1.08)
+    transform: translateY(-1px)
+.dk-shell .btn-primary:active:not(:disabled)
+    transform: scale(.985)
+.dk-shell .alert-info
+    color: #fff
+    background: rgba(255,255,255,.13)
+    border: 1px solid rgba(255,255,255,.62)
+    backdrop-filter: blur(10px)
+    -webkit-backdrop-filter: blur(10px)
+
+app-completed-section
+    display: block
+    margin: 24px 0 16px
+    padding: 14px 18px
+    border-radius: 22px
+    color: #fff
+app-completed-section .metube-section-header
+    margin: 0
+    padding: 2px 0 10px
+    border-bottom: 1px solid rgba(255,255,255,.42)
+    background: transparent
+app-completed-section .metube-section-header:before
+    display: none
+app-completed-section .metube-section-toggle
+    color: #fff
+    font-size: 1.15rem
+    font-weight: 700
+app-completed-section .dk-history-actions
+    display: flex
+    justify-content: flex-end
+    padding: 8px 0
+app-completed-section .dk-retry-button
+    display: inline-flex
+    align-items: center
+    gap: 8px
+    padding: 7px 12px
+    border: 1px solid rgba(255,255,255,.58)
+    border-radius: 999px
+    color: #fff
+    background: rgba(255,255,255,.10)
+    backdrop-filter: blur(8px)
+    -webkit-backdrop-filter: blur(8px)
+app-completed-section .overflow-auto
+    max-height: 340px
+    overflow: auto
+    scrollbar-width: thin
+    scrollbar-color: rgba(255,255,255,.48) transparent
+app-completed-section .table
+    margin-bottom: 0
+    color: #fff
+    --bs-table-color: #fff
+    --bs-table-bg: transparent
+    --bs-table-border-color: rgba(255,255,255,.2)
+app-completed-section .table thead
+    position: sticky
+    top: 0
+    z-index: 2
+    background: rgba(7,35,49,.62)
+    backdrop-filter: blur(12px)
+    -webkit-backdrop-filter: blur(12px)
+
+/* Footer is content, not another full-width glass taskbar. */
+.dk-footer
+    margin-top: 24px !important
+    padding: 8px 0 4px !important
+    border: 0
+    background: transparent !important
+    box-shadow: none
+    backdrop-filter: none !important
+    -webkit-backdrop-filter: none !important
+.dk-footer .footer-content
+    gap: 8px 22px
+    color: rgba(255,255,255,.88)
+.dk-footer .version-value
+    padding: 0
+    background: transparent
+    color: #fff
+.dk-footer .github-link
+    padding: 0
+.dk-creator-credit
+    padding: 4px 0 18px
+    color: rgba(255,255,255,.82)
+    text-align: center
+    background: transparent
+.dk-creator-credit strong
+    color: #fff
+
+@media (max-width: 767.98px)
+    .navbar.dk-topbar
+        min-height: 54px
+        padding: 5px 12px
+    .dk-shell
+        padding: 8px 12px 12px
+    .dk-hero
+        grid-template-columns: 1fr
+        min-height: 0
+        padding: 24px 20px 28px
+    .dk-hero-art
+        min-height: 205px
+        margin-top: 8px
+    .dk-download-panel
+        width: 100%
+        margin-top: 12px
+        padding: 12px
+    .dk-options-row
+        padding: 7px
+    app-completed-section
+        margin-top: 18px
+        padding: 12px
+    .dk-footer .footer-content
+        gap: 6px 14px
+
+@media (prefers-reduced-motion: reduce)
+    .dk-brand-mark, .dk-hero:before, .dk-download-panel:before, app-completed-section:before
+        animation: none !important
+        transition: none !important
