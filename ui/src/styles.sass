@@ -11,15 +11,15 @@
     --dk-success: #4ade80
     --dk-danger: #fb7185
 
-@mixin dk-optical-glass($radius, $alpha-top: 0.11, $alpha-mid: 0.22, $alpha-bot: 0.34, $blur: 10px)
+@mixin dk-optical-glass($radius, $alpha-top: 0.14, $alpha-mid: 0.16, $alpha-bot: 0.26, $blur: 14px)
     position: relative
     border-radius: $radius
     isolation: isolate
     transform: translateZ(0)
-    background: radial-gradient(72% 48% at 52% 0%, rgba(162, 218, 255, 0.17), transparent 72%), linear-gradient(134deg, rgba(255, 255, 255, $alpha-top) 0%, rgba(165, 212, 255, 0.06) 28%, rgba(15, 42, 108, $alpha-mid) 56%, rgba(6, 17, 50, $alpha-bot) 100%)
-    backdrop-filter: blur($blur) saturate(1.55)
-    -webkit-backdrop-filter: blur($blur) saturate(1.55)
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), inset 0 16px 32px -18px rgba(155, 218, 255, 0.44), inset 0 -1px 0 rgba(135, 200, 255, 0.28), 0 14px 36px rgba(2, 6, 22, 0.5)
+    background: radial-gradient(78% 52% at 50% 0%, rgba(196, 232, 255, 0.2), transparent 70%), linear-gradient(138deg, rgba(255, 255, 255, $alpha-top) 0%, rgba(190, 226, 255, 0.05) 32%, rgba(20, 52, 128, $alpha-mid) 62%, rgba(8, 22, 64, $alpha-bot) 100%)
+    backdrop-filter: blur($blur) saturate(1.75) brightness(1.06)
+    -webkit-backdrop-filter: blur($blur) saturate(1.75) brightness(1.06)
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.68), inset 0 18px 34px -20px rgba(200, 236, 255, 0.5), inset 0 -1px 0 rgba(156, 214, 255, 0.34), 0 14px 36px rgba(2, 6, 22, 0.44)
 
     &::before
         content: ""
@@ -228,7 +228,7 @@ body
     text-align: center
     will-change: transform
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.62), inset 0 22px 38px -18px rgba(185, 230, 255, 0.45), inset 0 -2px 8px rgba(108, 184, 255, 0.2), 0 16px 32px rgba(2, 8, 28, 0.52)
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)
+    transition: transform 0.28s cubic-bezier(0.2, 1.25, 0.32, 1)
 
     &:focus-visible
         outline: 2px solid rgba(135, 206, 255, 0.8)
