@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, HostListener, afterNextRender, viewChild, viewChildren, inject, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, NgZone, afterNextRender, viewChild, viewChildren, inject, OnDestroy, OnInit } from '@angular/core';
 import { Observable, OperatorFunction, Subject, Subscription, from, map, merge, debounceTime, distinctUntilChanged, filter, finalize, mergeMap, tap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -55,6 +55,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
   private modal = inject(NgbModal);
+  private ngZone = inject(NgZone);
 
   addUrl!: string;
   // The server's catalog of download options (app/format_catalog.py); the
@@ -160,33 +161,43 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   private isScrolling = false;
   private scrollIdleTimer?: ReturnType<typeof setTimeout>;
   private reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  private removeScrollListener?: () => void;
+  private removePointerMoveListener?: () => void;
+  private removePointerLeaveListener?: () => void;
 
-  @HostListener('window:scroll')
-  onWindowScroll(): void {
-    this.isScrolling = true;
-    if (this.scrollIdleTimer) clearTimeout(this.scrollIdleTimer);
-    this.scrollIdleTimer = setTimeout(() => {
-      this.isScrolling = false;
-    }, 90);
-  }
+  private bindGlassListenersOutsideAngular(): void {
+    this.ngZone.runOutsideAngular(() => {
+      const onScroll = () => {
+        this.isScrolling = true;
+        if (this.scrollIdleTimer) clearTimeout(this.scrollIdleTimer);
+        this.scrollIdleTimer = setTimeout(() => {
+          this.isScrolling = false;
+        }, 120);
+      };
+      const onPointerMove = (event: PointerEvent) => {
+        if (event.pointerType === 'touch' || this.isScrolling || this.reducedMotionQuery.matches) return;
+        this.lastPointerEvent = event;
+        if (this.glassRafId !== undefined) return;
+        this.glassRafId = requestAnimationFrame(() => {
+          this.glassRafId = undefined;
+          if (!this.isScrolling && this.lastPointerEvent) {
+            this.updateGlassEdgeHighlights(this.lastPointerEvent.clientX, this.lastPointerEvent.clientY);
+          }
+        });
+      };
+      const onPointerLeave = () => {
+        this.activeGlassPanels.forEach((panel) => panel.style.setProperty('--edge-active', '0'));
+        this.activeGlassPanels.clear();
+      };
 
-  @HostListener('document:pointermove', ['$event'])
-  onGlassPointerMove(event: PointerEvent): void {
-    if (event.pointerType === 'touch' || this.isScrolling || this.reducedMotionQuery.matches) return;
-    this.lastPointerEvent = event;
-    if (this.glassRafId !== undefined) return;
-    this.glassRafId = requestAnimationFrame(() => {
-      this.glassRafId = undefined;
-      if (!this.isScrolling && this.lastPointerEvent) {
-        this.updateGlassEdgeHighlights(this.lastPointerEvent.clientX, this.lastPointerEvent.clientY);
-      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      document.addEventListener('pointermove', onPointerMove, { passive: true });
+      document.addEventListener('pointerleave', onPointerLeave, { passive: true });
+
+      this.removeScrollListener = () => window.removeEventListener('scroll', onScroll);
+      this.removePointerMoveListener = () => document.removeEventListener('pointermove', onPointerMove);
+      this.removePointerLeaveListener = () => document.removeEventListener('pointerleave', onPointerLeave);
     });
-  }
-
-  @HostListener('document:pointerleave')
-  onGlassPointerLeave(): void {
-    this.activeGlassPanels.forEach((panel) => panel.style.setProperty('--edge-active', '0'));
-    this.activeGlassPanels.clear();
   }
 
   private updateGlassEdgeHighlights(clientX: number, clientY: number): void {
@@ -289,6 +300,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.bindGlassListenersOutsideAngular();
     this.downloads.getCookieStatus().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => {
       this.hasCookies = !!(data && typeof data === 'object' && 'has_cookies' in data && data.has_cookies);
       this.cdr.markForCheck();
@@ -331,6 +343,9 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     if (this.downloadStartingTimer) clearTimeout(this.downloadStartingTimer);
     if (this.scrollIdleTimer) clearTimeout(this.scrollIdleTimer);
     if (this.glassRafId !== undefined) cancelAnimationFrame(this.glassRafId);
+    this.removeScrollListener?.();
+    this.removePointerMoveListener?.();
+    this.removePointerLeaveListener?.();
     this.colorSchemeMediaQuery.removeEventListener('change', this.onColorSchemeChanged);
   }
 
