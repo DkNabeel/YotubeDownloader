@@ -425,8 +425,8 @@ serializer = ObjectSerializer()
 _STREAM_PROGRESS: dict[str, dict] = {}
 
 # Larger subprocess pipe/read batches reduce Python scheduling and HTTP write overhead.
-_STREAM_PIPE_LIMIT = 1024 * 1024
-_STREAM_CHUNK_SIZE = 1024 * 1024
+_STREAM_PIPE_LIMIT = 8 * 1024 * 1024
+_STREAM_CHUNK_SIZE = 512 * 1024
 
 _STATE_DIR_REAL = os.path.realpath(config.STATE_DIR)
 

@@ -1031,6 +1031,9 @@ class Download:
                 'socket_timeout': 30,
                 'ignore_no_formats_error': True,
                 # Before **self.ytdl_opts, so user values replace these.
+                'concurrent_fragment_downloads': 8,
+                'http_chunk_size': 10 * 1024 * 1024,
+                'buffersize': 65536,
                 'retries': _DOWNLOAD_RETRIES,
                 'fragment_retries': _DOWNLOAD_RETRIES,
                 'retry_sleep_functions': {'http': _retry_sleep},

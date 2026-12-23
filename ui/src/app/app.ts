@@ -156,16 +156,28 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   faUpload = faUpload;
   private glassRafId?: number;
   private lastPointerEvent?: PointerEvent;
+  private activeGlassPanels = new Set<HTMLElement>();
+  private isScrolling = false;
+  private scrollIdleTimer?: ReturnType<typeof setTimeout>;
   private reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  @HostListener('window:scroll')
+  onWindowScroll(): void {
+    this.isScrolling = true;
+    if (this.scrollIdleTimer) clearTimeout(this.scrollIdleTimer);
+    this.scrollIdleTimer = setTimeout(() => {
+      this.isScrolling = false;
+    }, 90);
+  }
 
   @HostListener('document:pointermove', ['$event'])
   onGlassPointerMove(event: PointerEvent): void {
-    if (event.pointerType === 'touch' || this.reducedMotionQuery.matches) return;
+    if (event.pointerType === 'touch' || this.isScrolling || this.reducedMotionQuery.matches) return;
     this.lastPointerEvent = event;
     if (this.glassRafId !== undefined) return;
     this.glassRafId = requestAnimationFrame(() => {
       this.glassRafId = undefined;
-      if (this.lastPointerEvent) {
+      if (!this.isScrolling && this.lastPointerEvent) {
         this.updateGlassEdgeHighlights(this.lastPointerEvent.clientX, this.lastPointerEvent.clientY);
       }
     });
@@ -173,10 +185,8 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
 
   @HostListener('document:pointerleave')
   onGlassPointerLeave(): void {
-    const panels = document.querySelectorAll<HTMLElement>(
-      '.dk-brand-capsule, .dk-hero, .dk-glass-tile, .dk-studio-intro, .dk-studio-controls, app-completed-section, .dk-footer-pill'
-    );
-    panels.forEach((panel) => panel.style.setProperty('--edge-active', '0'));
+    this.activeGlassPanels.forEach((panel) => panel.style.setProperty('--edge-active', '0'));
+    this.activeGlassPanels.clear();
   }
 
   private updateGlassEdgeHighlights(clientX: number, clientY: number): void {
@@ -213,9 +223,12 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
       }
 
       if (dist > proximity) {
-        panel.style.setProperty('--edge-active', '0');
+        if (this.activeGlassPanels.delete(panel)) {
+          panel.style.setProperty('--edge-active', '0');
+        }
         return;
       }
+      this.activeGlassPanels.add(panel);
       const strength = Math.pow(1 - dist / proximity, 1.35);
       panel.style.setProperty('--edge-x', `${((borderX / rect.width) * 100).toFixed(2)}%`);
       panel.style.setProperty('--edge-y', `${((borderY / rect.height) * 100).toFixed(2)}%`);
@@ -316,6 +329,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   ngOnDestroy() {
     this.addRequestSub?.unsubscribe();
     if (this.downloadStartingTimer) clearTimeout(this.downloadStartingTimer);
+    if (this.scrollIdleTimer) clearTimeout(this.scrollIdleTimer);
     if (this.glassRafId !== undefined) cancelAnimationFrame(this.glassRafId);
     this.colorSchemeMediaQuery.removeEventListener('change', this.onColorSchemeChanged);
   }

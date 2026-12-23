@@ -11,13 +11,14 @@
     --dk-success: #4ade80
     --dk-danger: #fb7185
 
-@mixin dk-optical-glass($radius, $alpha-top: 0.11, $alpha-mid: 0.22, $alpha-bot: 0.34, $blur: 22px)
+@mixin dk-optical-glass($radius, $alpha-top: 0.11, $alpha-mid: 0.22, $alpha-bot: 0.34, $blur: 16px)
     position: relative
     border-radius: $radius
     isolation: isolate
+    transform: translateZ(0)
     background: radial-gradient(68% 46% at 52% 0%, rgba(145, 206, 255, 0.13), transparent 72%), linear-gradient(134deg, rgba(255, 255, 255, $alpha-top) 0%, rgba(155, 204, 255, 0.045) 28%, rgba(15, 40, 102, $alpha-mid) 56%, rgba(6, 17, 50, $alpha-bot) 100%)
-    backdrop-filter: blur($blur) saturate(1.6) contrast(1.04)
-    -webkit-backdrop-filter: blur($blur) saturate(1.6) contrast(1.04)
+    backdrop-filter: blur($blur) saturate(1.55)
+    -webkit-backdrop-filter: blur($blur) saturate(1.55)
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.44), inset 0 14px 28px -18px rgba(135, 204, 255, 0.36), inset 0 -1px 0 rgba(128, 192, 255, 0.2), 0 22px 54px rgba(2, 6, 22, 0.56)
 
     &::before
@@ -71,6 +72,9 @@ body
     z-index: 0
     pointer-events: none
     overflow: hidden
+    will-change: transform
+    transform: translateZ(0)
+    contain: strict
     background: radial-gradient(ellipse 68% 58% at 12% 102%, rgba(26, 98, 224, 0.38), transparent 70%), radial-gradient(ellipse 56% 48% at 74% 8%, rgba(42, 126, 245, 0.28), transparent 68%), linear-gradient(140deg, #030819 0%, #071336 48%, #040b22 100%)
 
 .dk-wallpaper-svg
@@ -78,6 +82,7 @@ body
     height: 100%
     display: block
     object-fit: cover
+    transform: translateZ(0)
 
 .dk-refract-caustic
     position: absolute
@@ -87,7 +92,6 @@ body
     z-index: 1
     opacity: 0.42
     background: radial-gradient(48% 28% at 24% 8%, rgba(130, 206, 255, 0.2), transparent 72%), radial-gradient(42% 24% at 86% 92%, rgba(72, 160, 255, 0.16), transparent 72%)
-    filter: url(#dk-liquid-refraction)
 
 /* Page Container */
 .dk-page-shell
@@ -204,7 +208,7 @@ body
     perspective: 900px
 
 .dk-glass-tile
-    @include dk-optical-glass(24px, 0.2, 0.22, 0.36, 18px)
+    @include dk-optical-glass(24px, 0.2, 0.22, 0.36, 15px)
     position: relative
     display: flex
     flex-direction: column
@@ -217,8 +221,9 @@ body
     color: #f8fbff
     cursor: pointer
     text-align: center
+    will-change: transform
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.62), inset 0 22px 38px -18px rgba(185, 230, 255, 0.45), inset 0 -2px 8px rgba(108, 184, 255, 0.2), 0 22px 42px rgba(2, 8, 28, 0.62)
-    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.36s ease
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)
 
     &:focus-visible
         outline: 2px solid rgba(135, 206, 255, 0.8)
@@ -263,7 +268,7 @@ body
     align-items: stretch
 
 .dk-studio-intro
-    @include dk-optical-glass(22px, 0.12, 0.21, 0.34, 20px)
+    @include dk-optical-glass(22px, 0.12, 0.21, 0.34, 16px)
     display: flex
     align-items: center
     gap: 14px
@@ -273,7 +278,8 @@ body
     color: #fff
     text-align: left
     cursor: pointer
-    transition: transform 0.22s ease
+    will-change: transform
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)
 
     &:hover
         transform: translateY(-1px)
