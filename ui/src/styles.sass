@@ -16,10 +16,10 @@
     border-radius: $radius
     isolation: isolate
     transform: translateZ(0)
-    background: radial-gradient(68% 46% at 52% 0%, rgba(145, 206, 255, 0.13), transparent 72%), linear-gradient(134deg, rgba(255, 255, 255, $alpha-top) 0%, rgba(155, 204, 255, 0.045) 28%, rgba(15, 40, 102, $alpha-mid) 56%, rgba(6, 17, 50, $alpha-bot) 100%)
-    backdrop-filter: blur($blur) saturate(1.45)
-    -webkit-backdrop-filter: blur($blur) saturate(1.45)
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.44), inset 0 14px 28px -18px rgba(135, 204, 255, 0.36), inset 0 -1px 0 rgba(128, 192, 255, 0.2), 0 14px 34px rgba(2, 6, 22, 0.46)
+    background: radial-gradient(72% 48% at 52% 0%, rgba(162, 218, 255, 0.17), transparent 72%), linear-gradient(134deg, rgba(255, 255, 255, $alpha-top) 0%, rgba(165, 212, 255, 0.06) 28%, rgba(15, 42, 108, $alpha-mid) 56%, rgba(6, 17, 50, $alpha-bot) 100%)
+    backdrop-filter: blur($blur) saturate(1.55)
+    -webkit-backdrop-filter: blur($blur) saturate(1.55)
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), inset 0 16px 32px -18px rgba(155, 218, 255, 0.44), inset 0 -1px 0 rgba(135, 200, 255, 0.28), 0 14px 36px rgba(2, 6, 22, 0.5)
 
     &::before
         content: ""
@@ -29,12 +29,11 @@
         padding: 1px
         pointer-events: none
         z-index: 3
-        background: radial-gradient(150px circle at var(--edge-x, 50%) var(--edge-y, 0%), rgba(242, 250, 255, calc(var(--edge-active, 0) * 0.95)) 0%, rgba(92, 184, 255, calc(var(--edge-active, 0) * 0.68)) 42%, transparent 78%), linear-gradient(136deg, rgba(255, 255, 255, 0.86) 0%, rgba(164, 216, 255, 0.52) 15%, rgba(105, 164, 255, 0.16) 44%, rgba(88, 150, 255, 0.14) 70%, rgba(168, 220, 255, 0.54) 92%, rgba(255, 255, 255, 0.72) 100%)
+        background: radial-gradient(150px circle at var(--edge-x, 50%) var(--edge-y, 0%), rgba(245, 252, 255, calc(var(--edge-active, 0) * 0.96)) 0%, rgba(102, 192, 255, calc(var(--edge-active, 0) * 0.72)) 42%, transparent 78%), linear-gradient(136deg, rgba(255, 255, 255, 0.92) 0%, rgba(172, 222, 255, 0.58) 15%, rgba(108, 170, 255, 0.18) 44%, rgba(92, 156, 255, 0.16) 70%, rgba(176, 226, 255, 0.6) 92%, rgba(255, 255, 255, 0.78) 100%)
         -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)
         -webkit-mask-composite: xor
         mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)
         mask-composite: exclude
-        transition: opacity 0.18s ease
 
     &::after
         content: ""
@@ -43,7 +42,7 @@
         border-radius: inherit
         pointer-events: none
         z-index: 2
-        background: radial-gradient(210px 18px at 56% 0%, rgba(202, 236, 255, 0.38), transparent 72%), radial-gradient(130px 14px at 14% 0%, rgba(255, 255, 255, 0.32), transparent 72%), radial-gradient(140px 14px at 84% 100%, rgba(114, 188, 255, 0.24), transparent 72%)
+        background: radial-gradient(220px 20px at 56% 0%, rgba(218, 244, 255, 0.48), transparent 72%), radial-gradient(140px 15px at 14% 0%, rgba(255, 255, 255, 0.38), transparent 72%), radial-gradient(150px 15px at 84% 100%, rgba(124, 198, 255, 0.28), transparent 72%)
 
 html
     min-height: 100%
@@ -116,11 +115,15 @@ body
     padding: 4px 16px 4px 6px
     color: #fff
     text-decoration: none
-    transition: transform 0.2s ease
+    will-change: transform
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)
 
     &:hover
         color: #fff
-        transform: translateY(-1px)
+        transform: translate3d(0, -1px, 0)
+
+    &:active
+        transform: translate3d(0, 0, 0) scale(0.985)
 
 .dk-brand-mark
     display: grid
@@ -232,16 +235,22 @@ body
         outline-offset: 3px
 
 .dk-tile-audio
-    transform: rotate(-8deg) translateY(5px)
+    transform: rotate(-8deg) translate3d(0, 5px, 0)
 
     &:hover
-        transform: rotate(-10deg) translateY(-1px) scale(1.02)
+        transform: rotate(-9.5deg) translate3d(0, -2px, 0) scale(1.02)
+
+    &:active
+        transform: rotate(-8deg) translate3d(0, 2px, 0) scale(0.985)
 
 .dk-tile-video
-    transform: rotate(7deg) translateY(-3px)
+    transform: rotate(7deg) translate3d(0, -3px, 0)
 
     &:hover
-        transform: rotate(9deg) translateY(-9px) scale(1.02)
+        transform: rotate(8.5deg) translate3d(0, -10px, 0) scale(1.02)
+
+    &:active
+        transform: rotate(7deg) translate3d(0, -5px, 0) scale(0.985)
 
 .dk-tile-icon
     position: relative
@@ -281,13 +290,16 @@ body
     text-align: left
     cursor: pointer
     will-change: transform
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)
 
     &:hover
-        transform: translateY(-1px)
+        transform: translate3d(0, -1px, 0)
+
+    &:active
+        transform: translate3d(0, 0, 0) scale(0.99)
 
     &:hover .dk-intro-arrow
-        transform: translateX(2px)
+        transform: translate3d(3px, 0, 0)
         color: #fff
 
 .dk-intro-icon
@@ -685,14 +697,16 @@ app-completed-section
     gap: 14px
     padding: 9px 12px
     border-radius: 15px
-    border: 1px solid rgba(186, 218, 255, 0.18)
-    background: linear-gradient(135deg, rgba(165, 208, 255, 0.065) 0%, rgba(12, 28, 70, 0.38) 100%)
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16)
-    transition: border-color 0.18s ease, background 0.18s ease
+    border: 1px solid rgba(186, 218, 255, 0.2)
+    background: linear-gradient(135deg, rgba(165, 208, 255, 0.08) 0%, rgba(12, 28, 70, 0.38) 100%)
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2)
+    transform: translateZ(0)
+    will-change: transform
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease
 
     &:hover
-        border-color: rgba(196, 226, 255, 0.36)
-        background: linear-gradient(135deg, rgba(175, 216, 255, 0.1) 0%, rgba(16, 36, 86, 0.46) 100%)
+        transform: translate3d(0, -1px, 0)
+        border-color: rgba(196, 226, 255, 0.38)
 
     &.disabled
         opacity: 0.5
@@ -849,18 +863,22 @@ app-completed-section
     height: 34px
     padding: 0
     border-radius: 10px
-    border: 1px solid rgba(186, 218, 255, 0.24)
-    background: linear-gradient(180deg, rgba(162, 206, 255, 0.11), rgba(14, 34, 84, 0.45))
+    border: 1px solid rgba(186, 218, 255, 0.26)
+    background: linear-gradient(180deg, rgba(162, 206, 255, 0.14), rgba(14, 34, 84, 0.45))
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22)
     color: rgba(236, 245, 255, 0.92)
     text-decoration: none
     font-size: 0.78rem
-    transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease
+    will-change: transform
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)
 
     &:hover
         color: #ffffff
-        border-color: rgba(206, 232, 255, 0.5)
-        background: linear-gradient(180deg, rgba(178, 218, 255, 0.2), rgba(24, 56, 130, 0.56))
-        transform: translateY(-1px)
+        border-color: rgba(206, 232, 255, 0.52)
+        transform: translate3d(0, -1px, 0)
+
+    &:active
+        transform: translate3d(0, 0, 0) scale(0.95)
 
 .dk-error-box
     grid-column: 1 / -1
